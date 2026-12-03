@@ -208,9 +208,9 @@
   returns: bool
   callbacks:
     - callable: {kind: argument, position: 1}
-      supply: {kind: joined-inputs, count: 2}
+      supply: {kind: array-entries, position: 0}
     - callable: {kind: argument, position: 1}
-      supply: {kind: joined-inputs, count: 3}
+      supply: {kind: array-entries, position: 0, extra: 2}
   propagation:
     - {from: argument(0), to: callback(argument(1)).parameter(0)}
     - {from: argument(0), to: callback(argument(1)).parameter(1)}
