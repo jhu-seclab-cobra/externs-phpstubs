@@ -93,7 +93,7 @@ models/
 │   ├── keyword.yaml       # 11 keyword functions + class exit, extension "keyword"
 │   ├── scalar.yaml        # classes int, float, string, bool, array, extension "scalar"
 │   └── legacy.yaml        # class resource, extension "legacy"
-├── manual/<extension>.yaml       # hand-declared builtins php-src 8.5.11 lacks: mysql, standard; core holds the constants declared without a value
+├── manual/<extension>.yaml       # hand-declared builtins for mysql, standard, and core
 ├── standard/standard_1..8.yaml   # extension "standard" (split suffix removed)
 ├── <category>/<extension>.yaml   # crypto, database, file, image, misc, network, system, text, xml
 └── <extension>.yaml              # extensions only php-src declares (placement, design-extraction.md)
@@ -120,6 +120,9 @@ The generated-set rule above keeps the two layers disjoint: a regeneration that
 writes one of these subjects back into `core.yaml` makes the set fail to load,
 naming both documents, and `ManualDeclarationsTest` checks the two documents
 without loading the set.
+
+`manual/core.yaml` also declares `FILTER_UNSAFE_RAW` with the integer
+value 516, the same as `FILTER_DEFAULT` in `core.yaml`.
 
 Generated documents carry the producer header of commons-phpmodels'
 generated layer and are never hand-edited; language, manual, and

@@ -1,4 +1,4 @@
-# Core constants whose value depends on the host, the PHP build or the run, so no value is declared.
+# Core constants absent from the generated declarations.
 # Hand-maintained; PHP extension "core" comes from this file name. A constant without a value reads as an unknown value of its type.
 - subject:
     constant: PHP_OS
@@ -116,3 +116,10 @@
     constant: PHP_RELEASE_VERSION
   signature:
     type: int
+
+# FILTER_UNSAFE_RAW and FILTER_DEFAULT name the same PHP filter.
+- subject:
+    constant: FILTER_UNSAFE_RAW
+  signature:
+    type: int
+    value: '516'
