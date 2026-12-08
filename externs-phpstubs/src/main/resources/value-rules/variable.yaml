@@ -2,34 +2,61 @@
 # Variable handling (PHP manual: Variable handling; isset and empty language constructs).
 # An entry whose unit differs from the generated one carries the PHP manual reason above it.
 
+# php-src (ext/standard/type.c PHP_FUNCTION(boolval)) reads the type of the value and writes no state outside
+# its result, over every value: effects: [].
 - subject: {function: boolval}
   returns: bool
   propagation: [{from: argument(0), to: return}]
+  effects: []
 # PHP manual: the result is the truth value of the argument's emptiness.
 - subject: {function: empty}
   returns: bool
   propagation: [{from: argument(0), to: return}]
+# php-src (ext/standard/type.c PHP_FUNCTION(floatval); Zend/zend_operators.c zval_get_double) converts the value and
+# writes no state outside its result: effects: []. The warning for an object is a builtin warning, which the error model
+# delivers to no user error handler.
 - subject: {function: floatval}
   returns: num
   propagation: [{from: argument(0), to: return}]
+  effects: []
+# php-src (ext/standard/type.c PHP_FUNCTION(gettype)) reads the type of the value and writes no state outside
+# its result, over every value: effects: [].
 - subject: {function: gettype}
   returns: str
   propagation: [{from: argument(0), to: return}]
+  effects: []
+# php-src (ext/standard/type.c PHP_FUNCTION(intval); Zend/zend_operators.c zval_get_long) converts the value and writes
+# no state outside its result: effects: []. The warning for an object or an out-of-range float is a builtin warning,
+# which the error model delivers to no user error handler. The base selects the digits the result takes from a string,
+# so it flows into the result.
 - subject: {function: intval}
   returns: num
-  propagation: [{from: argument(0), to: return}]
+  propagation: [{from: argument(0), to: return}, {from: argument(1), to: return}]
+  effects: []
+# php-src (ext/standard/type.c PHP_FUNCTION(is_array)) reads the type of the value and writes no state outside
+# its result, over every value: effects: [].
 - subject: {function: is_array}
   returns: bool
   propagation: [{from: argument(0), to: return}]
+  effects: []
+# php-src (ext/standard/type.c PHP_FUNCTION(is_null)) reads the type of the value and writes no state outside
+# its result, over every value: effects: [].
 - subject: {function: is_null}
   returns: bool
   propagation: [{from: argument(0), to: return}]
+  effects: []
+# php-src (ext/standard/type.c PHP_FUNCTION(is_numeric)) reads the type of the value and writes no state outside
+# its result, over every value: effects: [].
 - subject: {function: is_numeric}
   returns: bool
   propagation: [{from: argument(0), to: return}]
+  effects: []
+# php-src (ext/standard/type.c PHP_FUNCTION(is_string)) reads the type of the value and writes no state outside
+# its result, over every value: effects: [].
 - subject: {function: is_string}
   returns: bool
   propagation: [{from: argument(0), to: return}]
+  effects: []
 # PHP manual: the result reports whether the variables are set, not their values.
 - subject: {function: isset}
   returns: bool
