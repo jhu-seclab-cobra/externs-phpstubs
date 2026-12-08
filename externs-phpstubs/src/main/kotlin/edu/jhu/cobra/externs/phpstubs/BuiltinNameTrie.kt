@@ -1,8 +1,14 @@
 package edu.jhu.cobra.externs.phpstubs
 
 import edu.jhu.cobra.commons.phpmodels.ModelSubject
+import edu.jhu.cobra.commons.value.StrVal
+import edu.jhu.cobra.commons.value.toByteArray
 
-/** Canonical signed records of one kind, built only while its effective merge is assembled. */
+/**
+ * Canonical signed records of one kind, built only while its effective merge is assembled. Each name is keyed by its PHP
+ * bytes, one character U+0000..U+00FF per byte, so a pattern whose literals hold one character per byte reaches a name
+ * that is not ASCII; an ASCII name is keyed by its own characters.
+ */
 internal class BuiltinNameTrie<S : ModelSubject> {
     private class Node<S : ModelSubject> {
         val children = LinkedHashMap<Char, Node<S>>()
@@ -18,7 +24,7 @@ internal class BuiltinNameTrie<S : ModelSubject> {
     fun add(record: BuiltinRecord<S>) {
         check(record.signature != null) { "Only declared records enter the canonical name trie" }
         var node = root
-        for (character in record.subject.name) {
+        for (character in nameBytes(record.subject.name)) {
             insertedCharacters++
             node =
                 node.children.getOrPut(character) {
@@ -87,3 +93,6 @@ internal class BuiltinNameTrie<S : ModelSubject> {
         val state: BooleanArray,
     )
 }
+
+private fun nameBytes(name: String): String =
+    if (name.all { it < '\u0080' }) name else String(StrVal(name).toByteArray(), Charsets.ISO_8859_1)
