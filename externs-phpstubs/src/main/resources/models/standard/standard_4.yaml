@@ -2937,7 +2937,7 @@
       type: mixed
       byRef: true
     returnType: void
-  throws: [error, typeerror]
+  throws: [error, typeerror, valueerror]
 - subject:
     function: parse_url
   signature:
