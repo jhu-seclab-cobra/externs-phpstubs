@@ -184,6 +184,7 @@ internal class ValueRulesSetTest {
 
     @Test
     fun `representative units follow the PHP manual`() {
+        assertEquals(ValueUnit(ReturnKind.BOOL, listOf(argumentToReturn(0))), unitOf("defined"))
         assertEquals(ValueUnit(ReturnKind.NUM, listOf(argumentToReturn(0)), effects = emptyList()), unitOf("strlen"))
         assertEquals(
             ValueUnit(ReturnKind.NUM, listOf(argumentToReturn(0), argumentToReturn(1)), effects = emptyList()),

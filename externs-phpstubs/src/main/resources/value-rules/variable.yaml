@@ -8,6 +8,10 @@
   returns: bool
   propagation: [{from: argument(0), to: return}]
   effects: []
+# PHP manual: defined tests the given constant name and returns a boolean.
+- subject: {function: defined}
+  returns: bool
+  propagation: [{from: argument(0), to: return}]
 # PHP manual: the result is the truth value of the argument's emptiness.
 - subject: {function: empty}
   returns: bool
