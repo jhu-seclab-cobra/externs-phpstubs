@@ -1,7 +1,7 @@
 # PHP Stubs — Lookup Domain Model
 
-The lookup reads the [Set Merge](glossary/glossary-lookup.md#set-merge) by Matching Subject. The format library owns [Override Unit](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#override-unit), [Condition](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#condition), [Precedence](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#precedence) and the other format entities in its
-format library's: [format model](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model.md),
+The lookup reads the [Set Merge](glossary/glossary-lookup.md#set-merge) by Matching Subject. The format library owns [Override Unit](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#override-unit), [Condition](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#condition), [Precedence](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#precedence) and the other entities defined in the
+[format model](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model.md),
 [model-conditions.md](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-conditions.md), [model-sets.md](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-sets.md).
 
 ## Entities
@@ -74,7 +74,7 @@ format library's: [format model](https://github.com/jhu-seclab-cobra/commons-php
 | Psalm Vocabulary Mapping | bundled Document Set | translates | 1:2 | The taint set and the taint rules set |
 | Canonical Vocabulary | Fact | names | 1:N | Every vulnerability type and source kind a Fact carries |
 | record | Matching Subject | identifies | 1:1 | Identity follows the subject kind |
-| record | PHP extension | belongs to | N:0..1 | From the generated set's document placement |
+| record | PHP extension | belongs to | N:0..1 | From the effective Signature’s document when its mount derives extensions |
 | record | Fact | owns | 1:0..N | Each Fact carries its owner’s Matching Subject |
 | Fact | Condition | carries | N:0..1 | The condition of the entry that stated it |
 

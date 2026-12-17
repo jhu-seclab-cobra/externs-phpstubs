@@ -57,11 +57,11 @@ Declarations + rules + mapped taint assertions → Set Merge → lookup by PHP n
 
 **Data Contracts**
 - **With commons-phpmodels:** The format library validates Document Sets. [Resource errors](design.md#exception--error-types) distinguish a load failure from an absent name.
-- **With a consumer:** A name identifies at most one record. The [lookup contract](concept-lookup.md#3-contracts--flow) assigns Condition matching to the consumer.
+- **With a consumer:** An exact lookup within one declaration kind returns at most one record. The [lookup contract](concept-lookup.md#3-contracts--flow) assigns Condition matching to the consumer.
 - **With the extraction tools:** generated documents are reproducible
   from the same upstream versions; a re-run yields identical files.
 
-**Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the [Set Merge algorithm](spec-merge.md) specifies this concern’s processing.
+**Internal Processing Flow:** The [Set Merge algorithm](spec-merge.md) combines the producers’ Document Sets for lookup.
 
 ## 4. Scenarios
 
