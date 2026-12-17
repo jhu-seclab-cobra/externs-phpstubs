@@ -62,10 +62,9 @@ The bundled mounts, in this order, each with its mapping:
 | 3 | `TAINT` | `PSALM_MAPPING` | from its provenance (generated) |
 | 4 | `TAINT_RULES` | `PSALM_MAPPING` | from its provenance (manual) |
 
-Each set decodes against the vocabulary accumulated over the earlier
-positions; a set's own `vocabulary.yaml` merges after it decodes and its
-`policy.yaml` rows append. A bundled set without `provenance.yaml` is a
-packaging fault, not a default.
+Each root decodes against the accumulated Vocabulary. An unmapped root contributes its declared Vocabulary and Policy rows.
+A mapped root uses the Vocabulary Mapping for source names and contributes translated Policy rows without adding local names.
+The five bundled roots require Set Provenance. Extensions use the [mount fallback](design-merge.md#mountsequence-internal-class) when provenance is absent.
 
 **Generated-set rules** (position 0; each violation is a
 `StubIndexInvalidException` naming the document and subject):

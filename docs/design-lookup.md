@@ -60,7 +60,7 @@ delegation, by its companion, so `PhpStubs.function("substr")` and
 | `variable(name)` | `BuiltinRecord<VariableSubject>?` | `VariableSubject.parse(name)`, map read |
 | `record(subject)` | `BuiltinRecord<ModelSubject>?` | reads the subject map, including the invocation operation; an alias key inserted only into the class map is not consulted |
 | `functions`, `classes`, `methods`, `constants`, `classConstants`, `properties`, `variables` | `Collection<BuiltinRecord<…>>` | every record of the kind once, in the [enumeration order](model-lookup.md#invariants) |
-| `sinkFacts`, `sourceFacts`, `sanitizerFacts`, `flows`, `returns`, `throws` | `List<…Fact>` | every fact of the kind over every record, load order |
+| `sinkFacts`, `sourceFacts`, `sanitizerFacts`, `flows`, `characters`, `returns`, `throws` | `List<…Fact>` | every Fact of the kind in [enumeration order](model-lookup.md#invariants) |
 | `vocabulary` | `Vocabulary` | accumulated over every mounted set |
 | `policy` | `TaintPolicy` | accumulated over every mounted set |
 | `matchingFunctions(pattern)`, `matchingClasses(pattern)` | `Sequence<BuiltinRecord<…>>` | every canonical record with an effective Signature through the [name query](#namepattern-and-canonical-matches) |
@@ -104,7 +104,7 @@ members only.
 
 ### BuiltinRecord<S : ModelSubject> (data class)
 
-**Responsibility:** The one thing a consumer reads about a builtin.
+**Responsibility:** Groups the effective Signature, its PHP extension when known, and all Facts in force across Conditions for one Matching Subject.
 
 **State/Fields:** `subject: S`, `extension: String?`,
 `signature: SignatureInfo?`, `returns: List<ReturnsFact>`,

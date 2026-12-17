@@ -11,8 +11,7 @@ mounts into records. Every type here is internal; the public surface is
 ## Design Overview
 
 - **Classes:** `Mount` (internal data class), `MountSequence` (internal
-  class), `SetMerge` (internal class), `OverrideUnit` (internal enum:
-  `SIGNATURE`, `VALUE`, `SOURCES`, `SINKS`, `SANITIZERS`, `THROWS`)
+  class), `SetMerge` (internal class), `OverrideUnit` (internal enum)
 - **External types (commons-phpmodels):** `DocumentSetLoader`,
   `DocumentSet`, `Document`, `ResourceOpener`, `VocabularyMapping`,
   `ModelEntry`, `PolicyRow`, `Vocabulary`, `TaintPolicy`, `Precedence`,
@@ -43,15 +42,21 @@ input: the stated verification, or the fallback for a set without
 
 ### MountSequence (internal class)
 
-**Responsibility:** Builds mounts in order, decoding each set through
-`DocumentSetLoader.load(opener, accumulated vocabulary, mapping)` and
-classifying failures. `mount(root, open, mapping, fallback, generated)`:
-`fallback` is the verification of a set without `provenance.yaml` (`MANUAL`
-for consumer sets, `null` for bundled sets, where absence is
-`StubIndexInvalidException`); `generated = true` applies the generated-set
-rules and derives PHP extensions. A failure naming a path the opener
-returned `null` for is `StubIndexNotFoundException`; any other is
-`StubIndexInvalidException` with the cause attached.
+**Responsibility:** Append each decoded Document Set to the sequence and retain the accumulated Vocabulary.
+
+**Method:** `mount(root: String, open: ResourceOpener, mapping: VocabularyMapping? = null, fallback: Verification? = Verification.MANUAL, generated: Boolean = false): MountSequence` returns the same sequence after appending one mount.
+
+- `root` identifies the resource in diagnostics. `open` reads paths relative to that root.
+- `mapping` selects [mapped or unmapped loading](design.md#mount-order-private-bundledmounts-of-phpstubskt).
+- `fallback` supplies Verification for ranking when Set Provenance is absent. A null fallback requires Set Provenance.
+- `generated` enables generated-set validation and PHP extension derivation independently of Verification.
+- A load failure naming a path that `open` reported absent raises `StubIndexNotFoundException`. Other format failures raise `StubIndexInvalidException` with the cause attached. Missing required provenance and generated-set violations raise `StubIndexInvalidException`.
+
+### OverrideUnit (internal enum)
+
+**Responsibility:** Identifies the [Override Unit](glossary/glossary.md#imported-terms) selected independently for a Matching Subject and Condition. The [fold](spec-merge.md#steps) selects an entry only for units it declares.
+
+**Members:** `SIGNATURE`, `VALUE`, `SOURCES`, `SINKS`, `SANITIZERS`, `THROWS`, in record assembly order.
 
 ### SetMerge (internal class)
 
@@ -71,8 +76,7 @@ The returns fact carries the selected value unit’s callback declarations and e
 ## Validation Rules
 
 - Every mount's position equals its index in the sequence.
-- A bundled set without `provenance.yaml` never mounts; a consumer set
-  without one mounts as `MANUAL`.
+- The [mount order](design.md#mount-order-private-bundledmounts-of-phpstubskt) fixes which roots require Set Provenance.
 - The generated-set rules and PHP extension derivation apply independently to every mount flagged generated, including selected Library Sets.
 - `SetMerge.records` holds every declaration subject any mount states, and
   each subject appears in exactly one kind map; class-map key relations

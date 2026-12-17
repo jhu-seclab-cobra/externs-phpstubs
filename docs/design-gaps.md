@@ -12,13 +12,11 @@
   with an undeclared constant as an argument is reported by no sink, so `new finfo(FILEINFO_NONE, $_GET['m'])` and
   `new SimpleXMLElement($_GET['u'], LIBXML_NOENT, true)` report nothing while the same calls with the literal flag
   report their constructor sink.
-- Which remaining URL-reading builtins require a sink Fact? Builtins that send a request for the URL in an argument on PHP 8.5.12 and carry no `ssrf` in `sinks.yaml`, so a
-  program passing a request value to them reports nothing: `Dom\XMLDocument::createFromFile`,
-  `Dom\Document::schemaValidate` and `Dom\Document::relaxNgValidate` (the PHP manual documents no method of
-  `Dom\Document` or `Dom\XMLDocument`, so the second source is missing). Not run, because the extension
-  is absent or the call needs a service:
-  `yaml_parse_file`, `yaml_parse_url`, `ldap_connect`, the `http_*` and `swoole` request functions and the other
-  builtins of `models/` whose `filename`, `uri` or `url` parameter reads or fetches.
+- Which URL arguments cause a request and require an `ssrf` sink Fact? On PHP 8.5.12, `Dom\XMLDocument::createFromFile`,
+  `Dom\Document::schemaValidate` and `Dom\Document::relaxNgValidate` send requests but lack that Fact.
+  Independent confirmation requires a declaration or implementation identifying the URL argument.
+  For `yaml_parse_file`, `yaml_parse_url`, `ldap_connect`, the `http_*` and `swoole` request functions and other builtins
+  with a `filename`, `uri` or `url` parameter, which arguments trigger an observable request to the supplied address?
 - Should declarations absent from the target PHP release be removed? `PHP_FLOAT_INF`, `PHP_FLOAT_NAN`, `ARRAY_UNIQUE_REGULAR` and the
   `PDO_FETCH_*` constants are declared, but PHP 8.5.12 defines none of them.
 - How can constant regeneration preserve the manual declaration exclusion? The four php-src tools write no global constant entries, and `tools/convert_stubs.py`, named by `models/provenance.yaml`, is absent. The producer has no available exclusion mechanism for the subjects declared in `manual/core.yaml`; duplicate detection and `ManualDeclarationsTest` are the checks that detect overlap.

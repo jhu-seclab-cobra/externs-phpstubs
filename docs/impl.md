@@ -2,19 +2,29 @@
 
 ## APIs
 
-- **[commons-phpmodels]** `DocumentSetLoader.load(open, context, mapping)` — public set loader; the result preserves manifest document order; `VocabularyMappingLoader.load(InputStream)` reads a total mapping.
-- **[commons-phpmodels]** `ModelEntry(subject, condition, signature, body)` — the single Model representation; `ArgPattern.matches(actual: List<IPrimitiveVal?>): Boolean?` returns null when undecidable and patterns have value equality.
-- **[commons-phpmodels]** `ModelSubject.name` — identity fields are read through concrete subject types; creators remove one leading `\` and apply the dependency’s [identity rules](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-declarations.md#subject-kinds).
-- **[commons-phpmodels]** `MethodSubject(owner, name)` and `ClassConstantSubject(owner, name)` — owner names fold ASCII case; method names fold, class-constant names retain case.
-- **[commons-phpmodels]** `SignatureInfo` — callable, class, typed and property shapes and their validation are defined by [declaration types](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/design-declarations.md#signatureinfo-sealed); declared unions are retained.
-- **[commons-phpmodels]** `DocumentSet.provenance?.verification` — GENERATED or MANUAL when provenance exists; `Precedence.DEFAULT.rank` is zero for MANUAL and one for GENERATED.
-- **[commons-phpmodels]** `ModelBody.throws` — absent means no assertion; the empty set asserts no exceptions within the format’s boundary; this library’s incompleteness remains in [extraction gaps](design-extraction.md#open-gaps).
-- **[commons-phpmodels]** `ModelBody.characters` and `valueUnit()` — the character bound belongs to the exhaustive Value unit; its definition and constraints are the [format model](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model.md).
-- **[commons-phpmodels]** `ArgumentCheck(argument, accepts, within, types)` — binds a result test to an accepted argument; translation retains an explicit type/character check even when all its vulnerability names are discarded.
-- **[commons-phpmodels]** `DocumentSetException(path, detail, cause)` — a listed document load failure retains its path; an unlisted mapping name raises `VocabularyException` rather than being discarded.
-- **[Kotlin]** `companion object : BuiltinLookup by bundled` — delegation covers interface members; class construction helpers forward explicitly. The top-level bundled value must not access the companion during its initialization, and its constructor is internal.
-- **[JDK]** `Class.getResourceAsStream(path)` — an absent classpath resource returns null; the mount reader records absences to classify failures.
-- **[SnakeYAML]** `Yaml(SafeConstructor(LoaderOptions()))` — the library catalog reader rejects duplicate and unexpected fields through its typed decoder; Model decoding remains in commons-phpmodels.
+- **[commons-phpmodels]** `DocumentSetLoader.load(open, context, mapping)` preserves manifest order.
+- **[commons-phpmodels]** `VocabularyMappingLoader.load(InputStream)` decodes the mapping used by both taint sets.
+- **[commons-phpmodels]** `ModelEntry(subject, condition, signature, body)` represents one Model.
+- **[commons-phpmodels]** `ArgPattern.matches(actual: List<IPrimitiveVal?>): Boolean?` returns null for an undecidable match.
+- **[commons-phpmodels]** `ArgPattern` uses value equality for Condition keys.
+- **[commons-phpmodels]** `ModelSubject.name` follows the [identity rules](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-declarations.md#subject-kinds) of its subject kind.
+- **[commons-phpmodels]** `MethodSubject(owner, name)` folds ASCII case in both names.
+- **[commons-phpmodels]** `ClassConstantSubject(owner, name)` folds ASCII case only in the owner.
+- **[commons-phpmodels]** `SignatureInfo` retains declared unions in the [declaration types](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/design-declarations.md#signatureinfo-sealed).
+- **[commons-phpmodels]** `DocumentSet.provenance?.verification` is null when the set omits provenance.
+- **[commons-phpmodels]** `Precedence.DEFAULT.rank` assigns zero to `MANUAL` and one to `GENERATED`.
+- **[commons-phpmodels]** `ModelBody.throws` distinguishes no assertion (null) from no exceptions within the [format boundary](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model.md#relations) (empty set).
+- **[commons-phpmodels]** `ModelBody.characters` supplies the optional character bound.
+- **[commons-phpmodels]** `ModelBody.valueUnit()` at the catalog pin groups returns, propagation and characters.
+- **[commons-phpmodels]** [Record assembly](spec-merge.md#steps) requires `ModelBody.callbacks` and `ModelBody.effects`, both absent from the catalog pin.
+- **[commons-phpmodels]** `ArgumentCheck(argument, accepts, within, types)` ties a result test to an argument.
+- **[commons-phpmodels]** `VocabularyMapping.apply` preserves an explicit type or character check when translation discards all its vulnerability names.
+- **[commons-phpmodels]** `DocumentSetException.path` identifies the listed document that failed to load.
+- **[commons-phpmodels]** `VocabularyException` reports an unmapped name.
+- **[Kotlin]** `companion object : BuiltinLookup by bundled` delegates only interface members.
+- **[Kotlin]** The top-level `bundled` initializer must avoid accessing the companion during construction.
+- **[JDK]** `Class.getResourceAsStream(path)` returns null for a missing resource.
+- **[SnakeYAML]** `Yaml(SafeConstructor(options)).compose(reader)` supplies nodes for catalog field validation.
 
 ## Libraries
 
@@ -24,14 +34,23 @@
 
 ## Developer instructions
 
-- Gradle resource tasks generate manifests for `models/`, `taint/`, `taint-rules/`, `value-rules/`, `models-test/` and selectable Library Set roots; set-level vocabulary, policy, provenance and mapping files are not model-manifest entries.
-- Edit manual rules; regenerate generated documents through their producer. `models/language/` and `models/manual/` remain hand-declared.
+- Gradle generates manifests for `models/`, `taint/`, `taint-rules/`, `value-rules/`, `models-test/` and selectable Library Set roots.
+- Exclude set-level vocabulary, policy, provenance and mapping files from model manifests.
+- Edit manual rules, `models/language/` and `models/manual/` by hand.
+- Regenerate generated documents through their producer.
+- Run `TaintSetTest` for [generated taint validation](design-taint.md#validation-rules).
+- Run `TaintRulesSetTest` for [manual taint validation](design-taint-rules.md#validation-rules).
+- Run `ValueRulesSetTest` for [Value unit validation](design-value-rules.md#validation-rules).
 - Run `python3 -B -m unittest discover -s tools -p "test_*.py"` for producer changes.
-- Run the hierarchy, signature, member and throws extractors in that order with `--php-src <source-root> --models <isolated-models-copy>`; a second sequence must preserve byte identity, protected inputs and source hashes.
-- Verify complete source-site dispositions and strict decoding after regeneration; [handler extraction](spec-extraction-handlers.md) owns source mapping.
-- Run standalone `./gradlew build` against the catalog’s dependency pin; a composite build substitutes its checked-out dependencies and is a distinct integration check.
-- Run composite model/stubs test and detekt tasks when changing extraction or decoding; include the named-extra and one-opcode tests specified in [signature extraction design](design-extraction-signatures.md).
-- Run `./gradlew test -Pperformance` for tagged performance measurements; the default test task excludes them.
+- Run the [four producers](design-extraction.md#caller-examples) in order on an isolated copy of the models.
+- Repeat the sequence and check byte identity, including protected inputs and source hashes.
+- Check every [handler source site](spec-extraction-handlers.md) after regeneration.
+- Check strict decoding of the regenerated documents.
+- Use `./gradlew build` to check the standalone catalog dependencies.
+- Run composite model and stubs tests against substituted dependencies for extraction or decoding changes.
+- Include the [named-extra and one-opcode tests](design-extraction-signatures.md#caller-examples).
+- Run composite detekt tasks for extraction or decoding changes.
+- Run `./gradlew test -Pperformance` to include tagged performance measurements.
 - Run `python3 -I tools/import_library.py --upstreams <directory> --check` to compare regenerated library resources, notices and rejection data.
 
 ## Design-specific
@@ -40,13 +59,16 @@
 
 - [Signature extraction](spec-extraction-signatures.md) owns compiler body admission, native argument reception, scalar defaults, frameless/special arities and named-extra policies.
 - [Handler design](design-extraction-handlers.md) owns shared C reading, lexical bindings, memory effects, continuation checkpoints and source-established call-context APIs.
-- `models/language/keyword.yaml` owns `echo`, `empty`, `eval`, `isset`, `print`, and `unset`; generated extraction excludes those subjects. `shell_exec` belongs to `standard`.
+- `models/language/keyword.yaml` owns `echo`, `empty`, `eval`, `isset`, `print` and `unset` outside generated extraction.
+- `shell_exec` belongs to `standard`.
 
 ### Taint and Value units
 
-- The generated taint input declares Psalm’s own kinds and its input policy; the manual taint set supplies its explicit vocabulary additions and assertions. Translation and resource ownership are specified in [taint design](design-taint.md) and [manual taint design](design-taint-rules.md).
-- `filter_var` has five conditional sanitizer Facts and no unconditional one; a Condition is matched by the caller, never by the record.
-- Receiver-triggered metadata deserialization is excluded from argument-port sink data; the resource header and [rationale](concept-taint-rules.md#rationale-and-rejected-alternatives) retain the reason.
-- Removed language functions declared manually are `hebrevc`, `convert_cyr_string`, `money_format`, `each`, `mysql_query` and `create_function`; `create_function` declares no propagation when the format cannot state an empty set.
-- A reviewed Value unit replaces the generated unit whole. Layout and subject/shape checks are specified in [value rules](design-value-rules.md).
-- PHP extension derivation and platform-dependent constants are specified in [resource design](design.md); callers do not synthesize a constant value from the host running the analyzer.
+- [Generated taint](design-taint.md) supplies Psalm’s kinds and input Policy.
+- [Manual taint](design-taint-rules.md) supplies additional names and assertions.
+- [Conditional Facts](concept-lookup.md#4-scenarios) describe the five `filter_var` cases.
+- [Receiver-triggered deserialization](concept-taint-rules.md#rationale-and-rejected-alternatives) falls outside argument-port sink data.
+- Manual declarations cover `hebrevc`, `convert_cyr_string`, `money_format`, `each`, `mysql_query` and `create_function`.
+- `create_function` omits propagation because the format cannot express an empty propagation set.
+- [Value rules](design-value-rules.md) specify layout and subject checks.
+- [Resource design](design.md#resource-layout) specifies PHP extension derivation and platform-dependent constants.

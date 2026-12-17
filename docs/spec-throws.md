@@ -1,10 +1,7 @@
 # PHP Stubs — Throws Algorithm
 
-Computing the throws section of every implemented builtin from the php-src
-C sources. Concepts: [concept-extraction.md](concept-extraction.md)
-(Handler, Procedure Summary, Boundary Call). Tool structure and tables:
-[design-extraction.md](design-extraction.md). What a throws section
-asserts: [commons-phpmodels model.md](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model.md).
+A [Procedure Summary](glossary/glossary-extraction.md#procedure-summary) for each [Handler](glossary/glossary-extraction.md#handler) accounts for direct calls up to each [Boundary Call](glossary/glossary-extraction.md#boundary-call).
+The [format relations](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model.md#relations) govern the throws Section. The [extraction design](design-extraction.md) identifies the source tables.
 
 ## Algorithm: Procedure Summary Fixpoint
 
@@ -12,16 +9,16 @@ asserts: [commons-phpmodels model.md](https://github.com/jhu-seclab-cobra/common
 
 Input: the definitions of one php-src checkout — C functions, handler
 macro definitions, function-like macros — and the builtin entries with
-their Handlers. Output: per entry, the set of exception classes its
+their Handlers. Output: per entry with a Handler, the set of exception classes its
 Handlers may throw outside the Boundary Calls, or *open* when a Handler
-throws an object no class set bounds. Correctness: every class a direct
+throws an object no class set bounds. An unresolved expression or parameter at a root fails extraction. Correctness for a closed result: every class a direct
 call chain from a Handler can throw through a throwing primitive is in the
 set; a call through a function pointer is not followed
 ([design-extraction.md](design-extraction.md) Open Gaps).
 
 A *summary element* is one of `class(C)`, `class_param(i, default)` (the
 class entry the caller passes as parameter `i`), `object_param(i)` (the
-object the caller passes), or `open`, each with a guard set of
+object the caller passes), `unresolved` for an unknown class expression, or `open` for an unbounded object, each with a guard set of
 `(parameter, truth)` pairs. A Procedure Summary is `(throws: summary elements,
 creates: parameter → class summary elements, returns: class summary
 elements)`.
@@ -29,7 +26,7 @@ elements)`.
 ### Steps
 
 ```
-throws(definitions, entries):
+1. throws(definitions, entries):
     roots = { d : d defines a Handler of some entry }
     graph = reachable(roots)                      # direct calls and function names used as values
     summaries = {}                                # definition → Summary, initially empty
@@ -37,11 +34,13 @@ throws(definitions, entries):
         repeat
             for d in component: summaries[d] = evaluate(d, summaries)
         until no summary changed
-    for entry in entries:
-        elements = ∪ summaries[h].throws for h in entry.handlers
-        entry.result = open if an element is open else { C : class(C) ∈ elements }
+    for entry in entries with at least one Handler:
+        elements = union of throws over all definitions of all its Handlers
+        if any element is class_param, object_param or unresolved: fail extraction
+        if any element is open: omit the throws Section
+        else: emit the sorted set of folded class names, including the empty set
 
-evaluate(d, summaries):
+2. evaluate(d, summaries):
     for call in d.calls:                          # guards: enclosing if-conditions testing a parameter
         if call is object_init_ex(target, ce): created[target] ∪= class_elements(ce)
         elif call is a Boundary Call: skip
@@ -54,7 +53,7 @@ evaluate(d, summaries):
             for t in summaries[callee].throws: raise instantiate(t, call)
     returns = class_elements of each returned expression when d returns a class entry
 
-instantiate(t, call):
+3. instantiate(t, call):
     for (i, truth) in t.guards:
         a = call.args[i]
         if a is a literal: drop t when a's truth ≠ truth; else continue
@@ -62,13 +61,13 @@ instantiate(t, call):
     drop t when its guards test one parameter both ways
     class_param(i, dflt) → class_elements(call.args[i], dflt); object_param(i) → object_elements(call.args[i])
 
-class_elements(e, default):
-    NULL → class(default); a parameter i → class_param(i, default);
-    c ? x : y → both; Z_OBJCE(o) → class of object_elements(o); a local → its assignments;
+4. class_elements(e, default):
+    NULL → class(default) if supplied, otherwise none; a parameter i → class_param(i, default);
+    c ? x : y → both; Z_OBJCE(o) → object_elements(o) excluding object_param, or unresolved if none remain; a local → its assignments;
     a registered class entry variable → class(its PHP name);
-    a call → the returns of its callees, instantiated; else → open (unresolved)
+    a call → the returns of its callees, instantiated; else → unresolved
 
-object_elements(o):
+5. object_elements(o):
     NULL → none; created in d → the created class elements; a parameter i → object_param(i); else → open
 ```
 
@@ -88,7 +87,7 @@ call with unknown arguments, so a callback the body registers is entered.
 - A guard tested with a literal at the call (`php_x(…, 1)` against
   `if (!throw_on_error)`) keeps or drops the summary element at that call.
 - `assert` and `Generator::throw` throw the object their caller passes:
-  the result is open, and the entry keeps no throws section.
+  the object has no known class bound, so the entry keeps no throws Section. A parameter still awaiting substitution at a Handler root instead causes extraction to fail.
 - Every conditional-compilation branch is kept, so a class thrown under
   one configuration only (a debug build) is in the set.
 - A value test the guard rule does not read (`if (ZEND_LONG_INT_OVFL(x))`)

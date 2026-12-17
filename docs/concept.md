@@ -16,19 +16,15 @@ body of Facts, and a lookup that answers by PHP name in one vocabulary.
 This library supplies generated and manual Document Sets and the lookup over their Set Merge; commons-phpmodels owns the format, decoding and validation.
 
 **Data Flow**
-- **Inputs:** upstream stub sources, psalm's taint data, and the Argus
-  lists (offline); five bundled document sets.
-- **Outputs:** one `BuiltinRecord` per PHP name: extension, signature, flows,
-  source Facts, sink Facts, sanitizer Facts, and throws in the Canonical Vocabulary; the same Facts enumerable by kind.
-- **Connections:** upstream stubs → extraction → model documents; psalm
-  taint data → extraction, Argus lists → review → document sets; all sets
-  → [commons-phpmodels decode] → merge → `BuiltinLookup` → consumers.
+- **Inputs:** PHP declarations and implementations, Psalm taint data, Argus lists and reviewed rules.
+- **Outputs:** A lookup over the [bundled Document Sets](design.md#resource-layout) that supplies declarations and Facts in the Canonical Vocabulary.
+- **Connections:** Extraction and review → Document Sets → Set Merge → lookup → consumers.
 
 **Scope Boundaries**
 - **Owned:** the generated model documents, the language-construct
   document, PHP extension placement, document discovery, the
   taint sets in psalm's names, the value rules set, every shipped set's
-  provenance, the Canonical Vocabulary, the merge, and `BuiltinLookup`.
+  provenance, the Canonical Vocabulary, the merge, and the lookup.
 - **Not Owned:** the model format, the document-set convention, their
   validation, and condition matching (commons-phpmodels); a call's
   argument values, the rule for an undecidable condition, computing a
@@ -38,21 +34,11 @@ This library supplies generated and manual Document Sets and the lookup over the
 
 **Conceptual Diagram**
 ```
-Offline (per upstream release):
-    phpstorm-stubs, psalm stubs ──extraction──► models/<category>/<extension>.yaml
-    php-src stubs, C sources ───php-src tools► hierarchies, signatures, member types, throws of models/** (concept-extraction.md)
-                                                models/{language,manual}/*.yaml (hand-declared)
-    psalm taint data ───────────extraction──► taint/** (document set)
-    Argus sink lists ───────────review──────► taint-rules/** (document set)
-    reviewed value units ───────review──────► value-rules/** (document set)
+PHP stubs and C sources → extraction → generated declarations
+Psalm taint data → extraction → generated taint assertions
+Argus lists and manual review → taint rules and Value units
 
-Runtime:
-    models/** ──manifest──► commons-phpmodels decode ──► generated set
-    value-rules/** ─────────────────────────────────────┐
-    vocabulary (canonical) ─────────────────────────────┤──► this library's merge ──► BuiltinRecord
-    taint/** + mapping onto canonical names ────────────┤                                  │
-    taint-rules/** + the same mapping ──────────────────┘                                  ▼
-                                                                                   BuiltinLookup by PHP name
+Declarations + rules + mapped taint assertions → Set Merge → lookup by PHP name
 ```
 
 **Core Concepts**
@@ -70,24 +56,16 @@ Runtime:
 ## 3. Contracts & Flow
 
 **Data Contracts**
-- **With commons-phpmodels:** every document is decoded by the format
-  library's set loader; a format violation, or a conflict the merge finds
-  between sets, is a load failure at the consumer's start or in this
-  repository's tests — never a silent miss. This library adds no rule of
-  the format.
-- **With a consumer:** a name lookup returns one `BuiltinRecord` or
-  nothing. Signature fields and constant values are read as
-  commons-phpmodels types; flows, source Facts, sink Facts, sanitizer Facts,
-  and throws are read from the record in the Canonical Vocabulary,
-  conditions attached. The consumer holds no merge state: no loaded set, mapping, or precedence.
+- **With commons-phpmodels:** The format library validates Document Sets. [Resource errors](design.md#exception--error-types) distinguish a load failure from an absent name.
+- **With a consumer:** A name identifies at most one record. The [lookup contract](concept-lookup.md#3-contracts--flow) assigns Condition matching to the consumer.
 - **With the extraction tools:** generated documents are reproducible
   from the same upstream versions; a re-run yields identical files.
 
-**Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the owning [procedure and software mapping](design.md) specifies this concern’s processing.
+**Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the [Set Merge algorithm](spec-merge.md) specifies this concern’s processing.
 
 ## 4. Scenarios
 
-- **Typical:** an analysis meets `substr($s, 1)`. `BuiltinLookup`
+- **Typical:** an analysis meets `substr($s, 1)`. The lookup
   answers the record with extension `standard`, its signature, and the
   flow from the first argument to the result.
 - **Boundary:** A generated Signature may retain a declared union type; a malformed declared type fails loading and must be corrected in its producer.

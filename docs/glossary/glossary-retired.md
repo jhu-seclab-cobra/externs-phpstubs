@@ -1,5 +1,3 @@
-# Retired names
-
 | Retired | Successor |
 |---------|-----------|
 | Model Entry | Model |

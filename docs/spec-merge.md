@@ -1,9 +1,8 @@
 # PHP Stubs — Merge Algorithm
 
-Folding the bundled sets, and any consumer sets, into the Set Merge
-the `BuiltinLookup` reads. Entity vocabulary: [model-lookup.md](model-lookup.md);
-format entities: [commons-phpmodels model.md](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model.md), [model-conditions.md](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-conditions.md),
-[model-sets.md](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-sets.md).
+[Set Merge](glossary/glossary-lookup.md#set-merge) folds each [Document Set](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#document-set) in [mount order](model-lookup.md#entities).
+A [Matching Subject](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#matching-subject), [Condition](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#condition) and [Override Unit](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#override-unit) identify a key. [Precedence](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#precedence) ranks the mount’s [Verification](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#verification).
+The [state model](model-lookup.md#state-model) specifies which [Model](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#model) supplies each [Signature](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#signature) or [Fact](glossary/glossary-lookup.md#fact).
 
 ## Algorithm: Merge Sets
 
@@ -11,7 +10,7 @@ format entities: [commons-phpmodels model.md](https://github.com/jhu-seclab-cobr
 
 Input: an ordered list of document sets, each already decoded and verified
 by the format library's set loader (entries, accumulated vocabulary,
-policy, set provenance; a mapped set arrives translated into the Canonical
+policy, mount Verification and optional Set Provenance; a mapped set arrives translated into the Canonical
 Vocabulary), and the default Precedence over verification kinds. Output:
 the accumulated vocabulary, the policy matrix, and the entry in force for
 each (subject, condition, unit) key stated by any set — six units:
@@ -26,18 +25,18 @@ for equal inputs.
 ### Steps
 
 ```
-merge(sets, precedence):
+1. merge(sets, precedence):
     vocab = ∅ ; rows = [] ; mounted = []
     for (position, set) in sets, in order:
-        vocab = accumulate(vocab, set.vocabulary)      # loader: redeclaration must be identical
+        vocab = accumulate(vocab, set.vocabulary)      # mapped sets contribute no names
         rows += set.policy
-        rank = rank(precedence, set.provenance.verification or precedence.default)
+        rank = rank(precedence, set.verification)
         for entry in set.entries:
             mounted.append((position, rank, set.provenance, entry))   # set.provenance: none without provenance.yaml
     inForce = fold(mounted)
     return read_only(vocab, matrix(rows), inForce, keyClassAliases(inForce))
 
-fold(mounted):
+2. fold(mounted):
     inForce = {}                                       # subject → condition → unit → (e, rank, position, provenance)
     for (position, rank, provenance, e) in mounted, in order:   # slots in mount order of the first entry
         require e.condition = none or e.signature = none   # conditional signature → failure
@@ -48,7 +47,7 @@ fold(mounted):
             inForce[e.subject][e.condition][unit] = (e, rank, position, provenance)
     return inForce                                     # the last write per key is in force
 
-declaredUnits(e):
+3. declaredUnits(e):
     { signature  if e.signature declared
       value      if e.body.returns declared            # returns + propagation + characters + callbacks + effects
       sources    if e.body.sources declared
@@ -56,7 +55,7 @@ declaredUnits(e):
       sanitizers if e.body.sanitizers declared
       throws     if e.body.throws declared }       # the empty set is declared
 
-keyClassAliases(inForce):                              # after every declaration subject is keyed
+4. keyClassAliases(inForce):                              # after every declaration subject is keyed
     classes = { key(r.subject) → r  for each class record r, in key order }
     for r in the class records, in key order:
         for a in r.signature.aliases:                  # the signature in force
@@ -88,7 +87,7 @@ key's condition, in condition order, then unit order (signature, value,
 sources, sinks, sanitizers, throws), then document order.
 
 Replacement of the Value unit replaces its effects assertion under the existing subject, condition and unit key: the value entry in force supplies the returns, flows, characters, callback declarations and effects assertion together, and a replacing entry without `effects` leaves the key with no assertion.
-The existing `ReturnsFact` of the winning unit carries the assertion with the return classification and callback declarations, and only when the provenance in force for that key is a Set Provenance with Verification `manual`. A set without `provenance.yaml`, which ranks as manual, and a set stating `generated` withhold the assertion: rank orders entries, while the assertion requires a set reviewed by hand.
+The existing `ReturnsFact` of the winning unit carries the assertion with the return classification and callback declarations, and only when the provenance in force for that key is a Set Provenance with Verification `manual`. A consumer set without `provenance.yaml`, which ranks as manual, and a set stating `generated` withhold the assertion: rank orders entries, while the assertion requires a set reviewed by hand.
 
 ### Edge Cases
 
@@ -97,13 +96,9 @@ The existing `ReturnsFact` of the winning unit carries the assertion with the re
 - Two entries for one subject with equal conditions (or both
   unconditional) replace per unit by rank, then by mount order; a
   different condition is a different key and coexists.
-- A set without a provenance document mounts at the precedence's default
-  rank, manual under the default precedence.
-- The generated set and a manual set stating the same key: the manual
-  entry is in force whatever the mount order.
-- Two manual sets stating the same key: the later mounted is in force.
-  Among the bundled sets this makes taint rules override taint, and among
-  consumer sets the later supplied override the earlier.
+- Before folding, [mounting](design-merge.md#mountsequence-internal-class) assigns manual Verification to a consumer set lacking provenance. Missing provenance on any of the five bundled roots fails loading.
+- Different ranks give the manual taint rules priority over generated taint for the same key, regardless of order.
+- At equal rank, the later of two manual consumer sets wins for the same key.
 - An empty list of sets merges into an empty result; every lookup answers
   no record.
 - A class record whose signature states the alias `dom\domexception` is

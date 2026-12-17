@@ -8,19 +8,12 @@ The lookup reads [Models and Matching Subjects](glossary/glossary.md) through th
 Consumers need one lookup over the shipped Document Sets in the Canonical Vocabulary. Per-consumer merging would duplicate ordering, translation and precedence rules.
 
 **System Role**
-This concern is the library's read surface: it fixes the vocabulary every
-Fact is stated in, merges the shipped sets once, and answers by PHP name.
-It adds no Fact of its own and evaluates no condition: a Fact is returned
-with its condition attached, and the consumer, which alone knows the call,
-decides.
+The [lookup](design-lookup.md) returns the Signature and Facts in force for a Matching Subject, leaving each Condition for the consumer to evaluate.
 
 **Data Flow**
-- **Inputs:** the generated set, the value rules set, the Canonical Vocabulary and policy, the taint set and the taint rules set with the
-  one mapping that translates them; optionally consumer sets.
-- **Outputs:** one `BuiltinRecord` per PHP name; the returns, flows,
-  source Facts, sink Facts, sanitizer Facts, and throws of every record
-  enumerable by kind.
-- **Connections:** sets → Set Merge → `BuiltinLookup` → consumers.
+- **Inputs:** Bundled Document Sets, their Vocabulary Mapping and any selected Library Sets or consumer Document Sets.
+- **Outputs:** Records by Matching Subject and Facts by kind.
+- **Connections:** Document Sets → Set Merge → lookup → consumers.
 
 **Scope Boundaries**
 - **Owned:** the Canonical Vocabulary, the mapping onto it, the mount
@@ -37,14 +30,10 @@ decides.
 
 **Conceptual Diagram**
 ```
-generated set ──────────────────┐
-value-rules/ (manual) ──────────┤
-canonical vocabulary + policy ──┤──► Set Merge (manual over generated, per subject / condition / unit)
-taint/ ──── mapping ────────────┤                       │
-taint-rules/ ── same mapping ───┘                       ▼
-consumer: PHP name ────────► BuiltinLookup ────► BuiltinRecord ────► signature, returns, flows, sourceFacts, sinkFacts, sanitizerFacts, throws
-consumer: declaration kind ─► BuiltinLookup ────► every record of that kind, filtered by the consumer
-consumer: fact kind ────────► BuiltinLookup ────► every fact of that kind, each naming its record
+Bundled Document Sets + selected Library Sets + consumer Document Sets
+    → Set Merge → lookup by Matching Subject → Signature and Facts in force
+                → enumeration by declaration kind → records
+                → enumeration by Fact kind → Facts
 ```
 
 **Core Concepts**
@@ -56,7 +45,7 @@ consumer: fact kind ────────► BuiltinLookup ────► ev
 
 - **Name:** [Set Merge](glossary/glossary-lookup.md#set-merge).
 - **Role:** Consumers read the assertions in force without implementing precedence themselves.
-- **Scope:** Mounted Models under each distinct Condition and replacement unit.
+- **Scope:** Mounted Models under each distinct Condition and Override Unit.
 - **Relationships:** Builtin records expose the resulting Signature and Facts.
 
 - **Name:** [Fact](glossary/glossary-lookup.md#fact).
@@ -69,9 +58,7 @@ consumer: fact kind ────────► BuiltinLookup ────► ev
 **Data Contracts**
 - **With commons-phpmodels:** each set is decoded and validated there; the
   merge here ranks by the set provenance each set declares.
-- **With the document sets:** each set stays valid on its own; the
-  repository test merges all of them and fails on an undeclared name, a
-  conflicting redeclaration, or a mapping that omits a psalm kind.
+- **With the Document Sets:** Without a Vocabulary Mapping, the [generated taint set](design-taint.md#validation-rules) supplies its own Vocabulary and the [manual taint set](design-taint-rules.md#validation-rules) requires the generated Vocabulary as context. [Bundled loading](design.md#mount-order-private-bundledmounts-of-phpstubskt) translates both sets against the Canonical Vocabulary.
 - **With consumers:** a lookup takes a PHP spelling and answers a record
   or nothing; a name that is not a PHP identifier spelling is an argument
   error. Every Fact is returned with its condition; the consumer matches

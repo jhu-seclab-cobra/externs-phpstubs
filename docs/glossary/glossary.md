@@ -4,6 +4,7 @@ Established vocabulary of externs-phpstubs. Every term names one concept, and a 
 
 ## Conventions
 
+The bibliography is `docs/references.bib`.
 Source locations are relative to `externs-phpstubs/src/main/kotlin/edu/jhu/cobra/externs/phpstubs/`. A Source that names a document starts at the repository root.
 
 ## Files
@@ -11,7 +12,6 @@ Source locations are relative to `externs-phpstubs/src/main/kotlin/edu/jhu/cobra
 | File | Concern |
 |------|---------|
 | [glossary-lookup.md](glossary-lookup.md) | Canonical Vocabulary, Set Merge, Fact and Library Set |
-
 | [glossary-extraction.md](glossary-extraction.md) | C extraction inputs and Procedure Summary |
 
 ## Imported Terms
@@ -42,5 +42,13 @@ Each imported term is defined only in its linked owning entry.
 | Verification | [commons-phpmodels Verification](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#verification) |
 | Set Provenance | [commons-phpmodels Set Provenance](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#set-provenance) |
 | Generated Layer | [commons-phpmodels Generated Layer](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#generated-layer) |
+| Precedence | [commons-phpmodels Precedence](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#precedence) |
+| Override Unit | [commons-phpmodels Override Unit](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#override-unit) |
+| Key Pattern | [commons-phpmodels Key Pattern](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#key-pattern) |
+| Return Classification | [commons-phpmodels Return Classification](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-declarations.md#return-classification-1) |
+| Character Class | [commons-phpmodels Character Class](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#character-class) |
+| `HandlerRequest` | [commons-phpmodels `HandlerRequest`](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-handlers.md#handlerrequest) |
+| `HandlerTable` | [commons-phpmodels `HandlerTable`](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-handlers.md#handlertable) |
+| `HandlerFact` | [commons-phpmodels `HandlerFact`](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-handlers.md#handlerfact) |
 
 Retired names: [glossary-retired.md](glossary-retired.md).

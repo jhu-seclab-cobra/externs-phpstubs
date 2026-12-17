@@ -11,7 +11,7 @@ Builtin lookup: the vocabulary every shipped set is translated into, the merge o
 - **Source:** `VulnType.kt` `VulnType`; `SourceKind.kt` `SourceKind`; `docs/concept-lookup.md` Core Concepts
 
 ### Set Merge
-- **Definition:** The immutable result of folding mounted Document Sets into the Model in force for each Matching Subject, Condition and replacement unit, with manual Models preferred over generated Models and later mounts preferred at equal rank.
+- **Definition:** The immutable result of folding mounted Document Sets into the Model in force for each Matching Subject, Condition and [Override Unit](glossary.md#imported-terms), with manual Models preferred over generated Models and later mounts preferred at equal rank.
 - **Example:** Two unconditional Models for `strlen`, generated and manual, asserting different Value units → the manual Value unit is in force.
 - **Source:** `SetMerge.kt` `SetMerge`; `docs/spec-merge.md`
 
