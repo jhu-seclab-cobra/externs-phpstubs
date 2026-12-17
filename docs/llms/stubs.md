@@ -47,12 +47,25 @@ println(record?.sinkFacts)
 
 ### Enumeration and records
 
-- `functions`, `classes`, `methods`, `constants`, `classConstants`, `properties`, `variables`: `Collection<BuiltinRecord<…>>`, each canonical record once in the mount order of its first entry.
+- Each declaration collection lists canonical records once in order of first mount.
+  - `functions: Collection<BuiltinRecord<FunctionSubject>>`
+  - `classes: Collection<BuiltinRecord<ClassSubject>>`
+  - `methods: Collection<BuiltinRecord<MethodSubject>>`
+  - `constants: Collection<BuiltinRecord<ConstantSubject>>`
+  - `classConstants: Collection<BuiltinRecord<ClassConstantSubject>>`
+  - `properties: Collection<BuiltinRecord<PropertySubject>>`
+  - `variables: Collection<BuiltinRecord<VariableSubject>>`
 - `sinkFacts: List<SinkFact>`, `sourceFacts: List<SourceFact>`, `sanitizerFacts: List<SanitizerFact>`, `flows: List<FlowFact>`, `characters: List<CharactersFact>`, `returns: List<ReturnsFact>`, `throws: List<ThrowsFact>` enumerate Facts in record, Condition, unit and document order.
 - `vocabulary: Vocabulary` and `policy: TaintPolicy` expose the accumulated names and policy.
 - `BuiltinRecord<S : ModelSubject>` holds `subject: S`, `extension: String?`, `signature: SignatureInfo?`, and the seven Fact lists; `facts: List<Fact>` concatenates returns, flows, characters, sources, sinks, sanitizers and throws in that order.
 - `extension` is derived from the mount supplying the effective Signature, or null when that mount does not derive extension metadata.
-- `callableSignature`, `classSignature`, `typedSignature`, `propertySignature` are nullable typed extension properties for their applicable record kinds.
+- These extension properties return null when the record has no Signature.
+  - `BuiltinRecord<FunctionSubject>.callableSignature: CallableSignature?`
+  - `BuiltinRecord<MethodSubject>.callableSignature: CallableSignature?`
+  - `BuiltinRecord<ClassSubject>.classSignature: ClassSignature?`
+  - `BuiltinRecord<ConstantSubject>.typedSignature: TypedSignature?`
+  - `BuiltinRecord<ClassConstantSubject>.typedSignature: TypedSignature?`
+  - `BuiltinRecord<PropertySubject>.propertySignature: PropertySignature?`
 - `BuiltinRecord` construction requires a Signature or at least one Fact and requires each Fact’s `owner` to equal `subject`; violations raise `IllegalArgumentException`.
 
 ### Fact fields
@@ -92,5 +105,5 @@ println(record?.sinkFacts)
 - Declaration existence is `signature != null`; a Fact-only record does not prove a declaration exists.
 - A null `typedSignature.value` means the declaration supplies no concrete value; `PHP_INT_MAX` is such a constant.
 - `filter_var` has five conditional sanitizer Facts and no unconditional sanitizer Fact.
-- A Value unit couples `returns`, `flows` and `characters`; select them under the same Condition.
+- For one Matching Subject and Condition, select the whole [Value unit](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#value-unit) from one winning entry. Use its `returns`, `flows` and `characters` together with the `callbacks` and `effects` on its `ReturnsFact`. Missing fields never carry over from another entry.
 - An empty `ThrowsFact.classes` asserts no throws within the format boundary; an absent ThrowsFact asserts nothing. The [indirect-call extraction gap](../design-extraction.md#open-gaps) remains uncorrected.
