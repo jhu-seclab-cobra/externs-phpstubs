@@ -4,6 +4,8 @@
 
 Read php-src stub declarations, compiler dispatch and native argument-reception code. Produce callable Signatures with source-established parameter/default, one-opcode and named-extra facts. A fact is admitted only when every source alternative the rule covers establishes it; an unsupported mandatory source form fails extraction, while an unproved optional reception policy remains absent.
 
+The [Signature](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#signature) follows the [declaration invariants](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-declarations.md#invariants). Each [Handler](glossary/glossary-extraction.md#handler) supplies evidence for named argument reception.
+
 ## Steps
 
 1. A parameter is `optional` when it declares a default or is variadic, and
@@ -13,7 +15,7 @@ Read php-src stub declarations, compiler dispatch and native argument-reception 
   integer, a decimal, or a quoted string with no escape or interpolation) also
   carries that literal as `default`, spelled as in the stub; any other default
   (a constant, an array, an expression) leaves `default` absent. Format and
-  meaning: [parameter facts](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/design-declarations.md#namedextras).
+  meaning: [`ParameterInfo`](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/design-declarations.md#parameterinfo).
 3. After selecting stub signature variants, `with_named_extras` reads one shared
   C program and attaches a source-established policy only to each callable's
   variadic parameter. Format and meaning:

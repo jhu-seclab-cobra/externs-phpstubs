@@ -74,7 +74,7 @@ php-src (release tag)
 - **With php-src:** one release tag per run; the same tag over the same
   documents yields identical files, and a second run changes nothing.
 
-**Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the owning [procedure and software mapping](spec-throws.md) specifies this concern’s processing.
+**Internal Processing Flow:** Hierarchy extraction supplies [effective handler tables](spec-extraction-handlers.md). [Signature extraction](spec-extraction-signatures.md) and member extraction supply declarations. [Throws extraction](spec-throws.md) uses the registered Handlers to complete the generated Document Set.
 
 ## 4. Scenarios
 

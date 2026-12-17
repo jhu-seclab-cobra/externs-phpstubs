@@ -22,8 +22,8 @@ Format: [handler types](https://github.com/jhu-seclab-cobra/commons-phpmodels/bl
 - **Dependency roles:** shared source identity, parsing and registrations belong
   to the reader; table/result extraction belongs to the hierarchy producer;
   throws semantics remain with the throws producer; YAML validation belongs
-  to commons-phpmodels. The complete signature remains one override unit.
-- **Errors:** the existing `ExtractionFailure` names source and subject.
+  to commons-phpmodels. The complete signature remains one Override Unit.
+- **Errors:** `ExtractionFailure` identifies source failures. The Signature writer rejects unowned fields with `ValueError`.
 
 ## Class / Type Specifications
 
@@ -120,7 +120,7 @@ The machine bounds its working states without dropping an outcome. States
 ## Function Specifications
 
 - `read_handler_tables(program, declarations)` — reads the shared C program and class declarations, returns the per-class effective table data under [the extraction specification](spec-extraction-handlers.md), and propagates `ExtractionFailure` for mandatory unread source.
-- `Entry.with_signature(block, owned_fields)` — takes a complete rendered Signature block and owned field names, returns rewritten entry text, and raises `ValueError` for a supplied field outside that set. It replaces only the explicitly
+- `Entry.with_signature(block, owned_fields)` — takes a complete rendered Signature block and owned field names, returns rewritten entry text, and enforces [field ownership](#exception--error-types). It replaces only the explicitly
   owned keys and inserts a missing signature; preserves every unowned field
   and every other entry byte, including comments, nested values and EOF.
   Signature-level comments and blank lines between fields are unowned spans;
@@ -145,14 +145,15 @@ The machine bounds its working states without dropping an outcome. States
   statements; type-word and other tuple payloads do not mark source opaque.
   The source index retains the property in `Compiled`, including separately
   compiled inline blocks. Proving no normal exit still requires the full fixpoint.
-- Consumed tokens come from the source dispatch inventory. The generated-set
-  decode gate checks the single PM enum; the producer has no allowed-name
-  list and no dependency on the consumer's internal operator vocabulary.
+- The producer reads cast type tags and operation opcodes from engine dispatch sites.
+  The decoder checks each token against [`HandlerRequest`](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-handlers.md#handlerrequest) and its slot.
+  Comparison takes no request token.
 
 ## Exception / Error Types
 
 - `ExtractionFailure`: malformed or conflicting declarations, unclassified
   mandatory writes/selections, unresolved mandatory targets/result paths,
   or a changed/unreadable admitted semantic primitive.
+- `ValueError` arises when `Entry.with_signature` receives a field outside `owned_fields`.
 - Deliberately unavailable external coverage remains missing; COM's absence
   in one build does not erase its source-backed facts.

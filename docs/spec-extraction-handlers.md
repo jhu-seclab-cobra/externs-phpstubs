@@ -1,5 +1,6 @@
 # PHP Stubs — Effective Handler Extraction
 
+The [effective table invariants](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-declarations-handlers.md#invariants) govern each [`HandlerTable`](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-handlers.md#handlertable) and its [`HandlerFact`](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-handlers.md#handlerfact) entries.
 ## Effective Tables and Request Summaries
 
 **Problem:** Read the source definitions and runtime class registrations of one
@@ -81,12 +82,16 @@ kinds and string dispatch. Unknown source coverage remains unestablished.
    placement and field-preserving writer. Replace classifier, parent,
    interfaces, isFinal and handlers from source; preserve every unowned
    field and unrelated byte. Recompute owned facts instead of retaining stale
-   generated facts. The entire signature stays one override unit. Account
+   generated facts. The entire signature stays one Override Unit. Account
    for every source selection/write and unestablished subject/table/request.
 
-**Invariants:** Only reachable tables contribute facts; copies obey C write
-order; every source alternative contributes; every emitted normal bound covers
-all normal exits; absence and missing coverage are never joined into one flag.
+**Invariants**
+
+- Every reported table is reachable.
+- A table copy reflects the writes preceding the copy in C execution order.
+- Every feasible source alternative contributes to the result.
+- Each reported bound covers every normal exit for its request.
+- Positive absence remains distinct from missing coverage.
 
 **Termination:** The source identities, lvalue paths, table fields, request
 values, output kinds, success/failure statuses, pending-exception states and
@@ -101,8 +106,10 @@ W includes instruction retries, fixpoint revisits and branch combinations,
 which may be exponential. This is offline generation, with no
 claimed source-linear bound or additional interpretation-phase traversal. Budget ownership is specified in [the handler design](design-extraction-handlers.md#class--type-specifications).
 
-**Edge cases:** Whole standard-table copies, overwritten slots, explicit NULL,
-conditional compilation, shared allocators, inherited defaults, state-dependent
-table changes, output conversion after a write, failure with a PHP fallback,
-method-first and native-first dispatch, pending exceptions and external classes
-are tested through the same rules.
+**Edge cases**
+
+- A whole-table copy retains each copied slot until a write replaces that slot. An explicit NULL establishes absence.
+- Shared allocators and inherited defaults can supply the same table to several classes. Conditional compilation and state-dependent writes retain all feasible alternatives.
+- A conversion after an output write determines the final kind on success. A pending exception contributes no normal result.
+- Method-first and native-first dispatch retain their order. A failed conversion can reach a PHP fallback only without a pending exception.
+- An external class without source evidence contributes no established table.

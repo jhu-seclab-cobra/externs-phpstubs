@@ -22,7 +22,7 @@
 - **Entries:** one `property` or `class_constant` entry per declaration with a declared type, whose signature holds the type, resolved as `extract_signatures.py` resolves a parameter type. A property also holds its visibility and, when static, `static: true`. A class constant states no value: the stubs mostly give a C macro, so a record without `typedSignature.value` is a constant of that type with an unknown value. A declaration without a type, a method and an enum case give no entry, because a redeclaration of an untyped member is not checked against a type. A private member keeps its entry; a class constant has no visibility field.
 - **Placement:** as for a method: a generated entry php-src declares moves to the document of its php-src extension, a declaration no document holds joins the generated document declaring its class, and a generated entry has its signature rewritten with every other line untouched.
 - **Identity:** the key folds the class of a member and keeps the member name, as PHP compares a constant or property name case-sensitively (`php_src.identity`); `SNMP::VERSION_2C` and `SNMP::VERSION_2c` are two entries.
-- **Fails** with `ExtractionFailure` when two declarations of one member differ in type, visibility or staticness, when the class of a member is declared by no generated document, or when a property declaration no rule reads.
+- **Fails** with `ExtractionFailure` when two declarations of one member differ in type, visibility or staticness, when the class of a member is declared by no generated document, or when the producer cannot parse a property declaration.
 
 ## Exception / Error Types
 

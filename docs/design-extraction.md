@@ -14,19 +14,19 @@ rules: [design.md](design.md).
   `tools/extract_throws.py`; Python 3 standard
   library only. The test
   oracle `tools/reflect.php` runs on a PHP build, not over php-src.
-- **Relationships:** each tool imports `php_src`; `php_src` imports no tool.
-  The tools run in this order, because each reads what the earlier one
+- **Relationships:** each Python producer imports `php_src`; `php_src` imports no tool.
+  The four producers run in the order below, because each reads what the earlier one
   wrote: a method joins its class's document, and a throws element names a
   declared class.
-- **Errors:** a tool prints `<tool>: <reason>` naming the php-src file or
+- **Errors:** on `ExtractionFailure`, a producer prints `<tool>: <reason>` naming the php-src file or
   the subject, exits with status 1, and leaves the documents as the last
   completed write left them.
-- **Dependency roles:** Readers and writers: `php_src`. One orchestrating
-  `main` per tool.
+- **Dependency roles:** Readers and writers: `php_src`. Each producer has one `main`.
 
-Every tool takes `--php-src <root>` (a checkout at tag `php-8.5.11`) and
-`--models <models dir>`, writes the generated documents under `models/` in
-place, and never writes `language/`, `manual/`, or `provenance.yaml`.
+The four commands `extract_hierarchy.py`, `extract_signatures.py`,
+`extract_members.py` and `extract_throws.py` each take `--php-src <root>` (a checkout at tag `php-8.5.11`) and
+`--models <models dir>`, write the generated documents under `models/` in
+place, and never write `language/`, `manual/`, or `provenance.yaml`.
 Output is deterministic, and a second run over its own output changes
 nothing.
 
@@ -121,7 +121,7 @@ php-src to the generated documents. Inputs, outputs and rules:
 ### reflect.php
 
 The test oracle of the generated set: `php tools/reflect.php` on a PHP
-8.5.11 build writes `src/test/resources/reflection/php_8_5_11.tsv`, one
+8.5.11 build prints the fixture for `externs-phpstubs/src/test/resources/reflection/php_8_5_11.tsv`, one
 sorted tab-separated line per internal declaration the build reflects.
 
 | Line | Fields |
@@ -134,8 +134,9 @@ sorted tab-separated line per internal declaration the build reflects.
   (optional), `r` (by reference), `v` (variadic), `-` for none. An
   omitted type is `mixed`; a return type falls back to the tentative one.
 - `ReflectionOracleTest` reads the fixture and checks the bundled set:
-  every reflected callable is found by function lookup or by method
-  lookup over the class, its parents, and its interfaces; every declared
+  function lookup or method lookup over the class, its parents and its interfaces
+  must find each reflected callable outside the [undeclared set](#open-gaps).
+  The test requires that set to match the missing callables exactly. Every declared
   signature admits the reflected one (the rule a kept variant obeys,
   `iterable` read as `Traversable|array` as PHP compiles it); every
   reflected class carries the reflected parent and transitive interfaces.
