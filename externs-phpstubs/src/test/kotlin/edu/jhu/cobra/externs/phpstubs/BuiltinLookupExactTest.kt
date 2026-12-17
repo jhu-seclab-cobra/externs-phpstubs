@@ -28,6 +28,8 @@ private val PHP_IDENTIFIER = Regex("[A-Za-z_\\x80-\\uFFFF][A-Za-z0-9_\\x80-\\uFF
  * - `constant lookup is exact and case sensitive` — verifies a global constant resolves only by its spelling
  * - `constant lookup strips the leading slash and rejects a member spelling` — verifies the spelling boundary
  * - `a constant record carries its typed signature and extension` — verifies value and type reach the consumer
+ * - `integer limits and size describe a 64-bit build` — verifies all three integer values
+ * - `a constant that depends on the host, the build or the run declares a type and no value` — checks absent values
  * - `class constant lookup accepts both spellings` — verifies the qualified and split forms
  * - `property lookup accepts both spellings` — verifies the qualified and split forms over a consumer set
  * - `variable lookup spells the dollar prefix` — verifies the predefined variable kind; a variable name keeps its case
@@ -96,14 +98,25 @@ internal class BuiltinLookupExactTest {
     }
 
     @Test
+    fun `integer limits and size describe a 64-bit build`() {
+        val integers = mapOf("PHP_INT_MAX" to Long.MAX_VALUE, "PHP_INT_MIN" to Long.MIN_VALUE, "PHP_INT_SIZE" to 8L)
+        for ((name, value) in integers) {
+            val record = assertNotNull(PhpStubs.constant(name), name)
+            assertEquals("core", record.extension, name)
+            val signature = assertNotNull(record.typedSignature, name)
+            assertEquals("int", signature.type.raw, name)
+            assertEquals(value.toString(), signature.value, name)
+        }
+    }
+
+    @Test
     fun `a constant that depends on the host, the build or the run declares a type and no value`() {
-        for (name in listOf("PHP_OS", "PHP_INT_MAX", "DIRECTORY_SEPARATOR", "PHP_EOL", "PHP_SAPI", "STDIN",
+        for (name in listOf("PHP_OS", "DIRECTORY_SEPARATOR", "PHP_EOL", "PHP_SAPI", "STDIN",
             "PHP_VERSION", "PHP_VERSION_ID", "PHP_MAJOR_VERSION", "PHP_MINOR_VERSION", "PHP_RELEASE_VERSION")) {
             val record = assertNotNull(PhpStubs.constant(name), name)
             assertEquals("core", record.extension, name)
             assertNull(assertNotNull(record.typedSignature, name).value, name)
         }
-        assertEquals("int", assertNotNull(PhpStubs.constant("PHP_INT_MAX")).typedSignature!!.type.raw)
         assertEquals("resource", assertNotNull(PhpStubs.constant("STDIN")).typedSignature!!.type.raw)
         assertEquals("string", assertNotNull(PhpStubs.constant("PHP_VERSION")).typedSignature!!.type.raw)
         assertEquals("int", assertNotNull(PhpStubs.constant("PHP_VERSION_ID")).typedSignature!!.type.raw)

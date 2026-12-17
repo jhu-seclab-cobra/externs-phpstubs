@@ -104,24 +104,22 @@ vocabulary/
 └── psalm-mapping.yaml     # psalm kinds → canonical names; has_quotes, cookie, user_secret, system_secret → ignore
 ```
 
-A constant whose value depends on the host, the PHP build or the run is
-declared without a value: only `manual/core.yaml` declares it, with its type,
-and `core.yaml` does not (the generated-set rule allows one document per
-subject). They are `PHP_OS`, `PHP_OS_FAMILY`, `DIRECTORY_SEPARATOR`,
-`PATH_SEPARATOR`, `PHP_EOL`, `PHP_MAXPATHLEN`, `GLOB_BRACE`, `GLOB_MARK`,
-`GLOB_NOSORT`, `GLOB_NOESCAPE`, `GLOB_ONLYDIR`, `PHP_INT_SIZE`, `PHP_INT_MAX`,
-`PHP_INT_MIN`, `PHP_PREFIX`, `PHP_BINDIR`, `PHP_LIBDIR`, `PHP_DATADIR`,
-`PHP_EXTENSION_DIR`, `PHP_EXTRA_VERSION`, `PHP_VERSION`, `PHP_VERSION_ID`,
-`PHP_MAJOR_VERSION`, `PHP_MINOR_VERSION`, `PHP_RELEASE_VERSION`, `PHP_SAPI`,
-`STDIN`, `STDOUT` and `STDERR`. A consumer reads a record whose `typedSignature.value` is absent as a
-constant of that type with an unknown value.
-The generated-set rule above keeps the two layers disjoint: a regeneration that
-writes one of these subjects back into `core.yaml` makes the set fail to load,
-naming both documents, and `ManualDeclarationsTest` checks the two documents
-without loading the set.
+The bundled declarations target 64-bit PHP. In `manual/core.yaml`,
+`PHP_INT_SIZE` is 8 bytes, `PHP_INT_MAX` is 9223372036854775807 and
+`PHP_INT_MIN` is -9223372036854775808. The integer value of
+`FILTER_UNSAFE_RAW` is 516, the same as `FILTER_DEFAULT` in `core.yaml`.
 
-`manual/core.yaml` also declares `FILTER_UNSAFE_RAW` with the integer
-value 516, the same as `FILTER_DEFAULT` in `core.yaml`.
+For constants that vary with the host, PHP version, build or run,
+`manual/core.yaml` supplies the type and omits the value. These include
+`PHP_OS`, `PHP_EOL`, `PHP_VERSION_ID`, the `GLOB_*` flags and the standard
+streams. An absent `typedSignature.value` denotes an unknown value of the
+declared type.
+
+The generated `core.yaml` supplies the floating-point limits, precision,
+mathematical constants and error masks. Each constant belongs to one
+document. If regeneration duplicates a manual declaration, loading fails
+with both document names. `ManualDeclarationsTest` checks for overlap
+without loading the set.
 
 Generated documents carry the producer header of commons-phpmodels'
 generated layer and are never hand-edited; language, manual, and
@@ -167,5 +165,11 @@ extension-set error surfaces from the `with` call that mounts it.
   two psalm-named sets use.
 
 ## Open Gaps
+
+- **Floating-point precision.** The generated `core.yaml` rounds
+  `PHP_FLOAT_MAX`, `PHP_FLOAT_MIN`, `PHP_FLOAT_EPSILON` and the `M_*`
+  constants to shorter decimals. Which producer can emit enough digits
+  to recover the PHP value? For example, `M_PI === 3.141592653589793` is
+  true in PHP, but the declared value is `3.14159265358979`.
 
 [Resource and extraction coverage gaps](design-gaps.md) preserve the known constant, endpoint and producer limitations.

@@ -103,7 +103,7 @@ println(record?.sinkFacts)
 
 - Functions, classes and methods fold ASCII case. Global constants retain case except root `TRUE`, `FALSE`, `NULL`, whose case variants identify the same Matching Subject.
 - Declaration existence is `signature != null`; a Fact-only record does not prove a declaration exists.
-- A null `typedSignature.value` means the declaration supplies no concrete value; `PHP_INT_MAX` is such a constant.
+- Read `PHP_INT_MAX`, `PHP_INT_MIN` and `PHP_INT_SIZE` as 64-bit PHP constants. A null `typedSignature.value`, as for `PHP_OS` or `PHP_VERSION_ID`, leaves the value unknown.
 - `filter_var` has five conditional sanitizer Facts and no unconditional sanitizer Fact.
 - For one Matching Subject and Condition, select the whole [Value unit](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#value-unit) from one winning entry. Use its `returns`, `flows` and `characters` together with the `callbacks` and `effects` on its `ReturnsFact`. Missing fields never carry over from another entry.
 - An empty `ThrowsFact.classes` asserts no throws within the format boundary; an absent ThrowsFact asserts nothing. The [indirect-call extraction gap](../design-extraction.md#open-gaps) remains uncorrected.

@@ -44,18 +44,22 @@
     constant: GLOB_ONLYDIR
   signature:
     type: int
+# The target PHP build uses signed 64-bit integers.
 - subject:
     constant: PHP_INT_SIZE
   signature:
     type: int
+    value: '8'
 - subject:
     constant: PHP_INT_MAX
   signature:
     type: int
+    value: '9223372036854775807'
 - subject:
     constant: PHP_INT_MIN
   signature:
     type: int
+    value: '-9223372036854775808'
 - subject:
     constant: PHP_PREFIX
   signature:
