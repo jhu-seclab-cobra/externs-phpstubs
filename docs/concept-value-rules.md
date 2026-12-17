@@ -3,21 +3,11 @@
 ## 1. Context
 
 **Problem Statement**
-The generated set carries a value unit (returns with
-propagation and optionally characters) only where psalm annotates a flow. For most builtins no
-annotation exists, so a consumer falls back to its conservative default:
-an unknown value of any type that every argument influences. Where an annotation
-exists it is sometimes wider or narrower than the flow the PHP manual
-supports. The corrections are consumer-independent Facts about PHP
-builtins, so they belong beside the generated set, where every
-consumer reads them, not inside one analyzer's configuration.
+Generated declarations can lack a [Value unit](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#value-unit) or describe flows that differ from those in the PHP manual.
+Hand review supplies the missing assertions and corrects those differences for every consumer.
 
 **System Role**
-The value rules document set is the fourth shipped artifact of this
-library: a hand-maintained classpath root in the commons-phpmodels
-document-set convention holding value units only, declared
-manually verified, so that the merge, ranking sets by verification, lets
-each unit override the generated one for its subject.
+The manual Document Set supplies reviewed Value units to [Set Merge](spec-merge.md#steps).
 
 **Data Flow**
 - **Inputs:** hand-reviewed value units, checked against the

@@ -64,11 +64,7 @@ merge: set loader(taint/, canonical vocabulary, mapping) ─► entries in canon
 ## 3. Contracts & Flow
 
 **Data Contracts**
-- **With commons-phpmodels:** the set follows the document-set convention:
-  manifest, optional vocabulary and policy under fixed names, documents
-  in manifest order. Every entry decodes through the format library; a
-  format violation fails this repository's tests, never a consumer's
-  start (every bundled set loads on the first access to the lookup).
+- **With commons-phpmodels:** [Repository tests](impl.md#developer-instructions) check the generated set against its own Vocabulary. A malformed packaged set fails on [first access to the bundled lookup](design.md#exception--error-types).
 - **With the merge:** this library opens the set at its root constant and
   loads it through the set loader with the Canonical Vocabulary as context
   and a vocabulary mapping that lists every psalm kind and the source kind

@@ -12,7 +12,9 @@ set: [design-taint.md](design-taint.md).
 - **Relationships:** `PhpStubs` mounts the set at position 4 under
   `PSALM_MAPPING` against the accumulated canonical vocabulary
   ([design.md](design.md) mount order).
-- **Exceptions:** none of its own.
+- **Abstract:** `ResourceOpener` supplies the resource streams. The set defines no abstract type.
+- **Exceptions:** [Mount failures](design-merge.md#mountsequence-internal-class) apply to this set.
+- **Dependency roles:** `StubResources` supplies the root and opener. `MountSequence` passes the opener to the commons-phpmodels decoder with the shared Vocabulary Mapping.
 
 ## Class / Type Specifications
 
@@ -92,17 +94,14 @@ than a path and is outside this rule. `readfile` already carries both path sinks
 
 ## Validation Rules
 
-- The set decodes over the taint set's vocabulary with no mapping and
-  fails to decode alone: its vocabulary declares only the resource constants.
-- Every entry declares no signature and exactly one of
-  the three taint sections.
+- Without a Vocabulary Mapping, validation requires the generated taint Vocabulary as context. The local Vocabulary declares only the four additions in [Resource Layout](#resource-layout).
+- Every entry omits the Signature and declares exactly one of the three taint Sections.
 - No entry's section equals the taint set's section for the same subject
   and condition.
 - A sinks entry whose subject the taint set also sinks contains every one
   of the taint set's sink points.
 - A consumer's mapping lists every psalm kind, `xpath`, `scheme`, `input`,
   `external`, and `path`; an unlisted name is the format library's `VocabularyException`.
-- The repository tests, not the consumer, prove the set decodes.
 
 ## Maintenance
 
@@ -117,5 +116,4 @@ Set loading raises the errors specified in [the resource design](design.md#excep
 
 ## Open Gaps
 
-- Scheme injection: `readgzfile` consumes a read path at argument 0.
-  Its HTML output has no argument port giving the position of a URL value.
+- How can a sink Fact represent Scheme injection in the HTML output of `readgzfile` when argument 0 supplies a path and no argument identifies the URL position in the output?

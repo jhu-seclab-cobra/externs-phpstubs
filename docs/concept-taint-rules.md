@@ -46,7 +46,7 @@ builtin name list ─────────┘    ├── index.txt
                                 ├── sinks.yaml
                                 ├── sanitizers.yaml
                                 └── sources.yaml
-merge: set loader(taint/, …) then set loader(taint-rules/, taint vocabulary, mapping)
+merge: both taint sets → shared Vocabulary Mapping → Canonical Vocabulary
 ```
 
 **Core Concepts**
@@ -64,14 +64,7 @@ merge: set loader(taint/, …) then set loader(taint-rules/, taint vocabulary, m
 ## 3. Contracts & Flow
 
 **Data Contracts**
-- **With the taint document set:** the taint rules set decodes only over the
-  taint set's vocabulary; every Psalm kind it names is declared there. No
-  entry equals the taint set's entry for the same subject, condition, and
-  section. A taint rules entry for a subject and section the taint set
-  also states restates every point of psalm's section and adds its own:
-  the merge replaces one section per subject at a time, so the entry is a
-  strict superset, never a rewrite. The shipped set has such
-  entries among its sinks and sanitizers.
+- **With the taint Document Set:** The [validation rules](design-taint-rules.md#validation-rules) specify the Vocabulary needed without translation and the sink points a manual entry must retain.
 - **With the merge:** this library loads the set with the same psalm
   mapping as the taint set, extended by the four names declared by the manual set.
   The [sink declarations](design-taint-rules.md#sink-declarations) pair the
@@ -79,8 +72,7 @@ merge: set loader(taint/, …) then set loader(taint-rules/, taint vocabulary, m
   The sanitizers that encode the characters that fix a scheme
   (`urlencode`, `rawurlencode`, `curl_escape`) and the value-typing
   sanitizers cover `scheme`; the HTML escapes do not.
-  Mounting it after the taint set makes each taint rules section override
-  psalm's for that subject.
+  [Set Merge](spec-merge.md#edge-cases) determines which entry takes precedence.
 
 **Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the owning [procedure and software mapping](design-taint-rules.md) specifies this concern’s processing.
 
@@ -95,12 +87,9 @@ merge: set loader(taint/, …) then set loader(taint-rules/, taint vocabulary, m
 - **Boundary:** `$_SERVER['REQUEST_URI']` is a `path` source and
   `$_SERVER['HTTP_REFERER']` an `input` source. Written at the start of an
   `href`, the second can open `javascript:`, the first cannot.
-- **Interaction:** the mapping translates `external` and `path` to the
-  canonical source kinds and `xpath` and `scheme` to the canonical
-  vulnerability types. `getenv` is
-  answered as a source of that source kind; `DOMXPath::query` as a sink of
-  that vulnerability type; the
-  `external` policy row in canonical names.
+- **Interaction:** The Vocabulary Mapping translates `external` to `external-input` for `getenv` and `path` to `server-path` for the selected server keys.
+  It translates `xpath` to `xpathi` for `DOMXPath::query` and `scheme` to `schemei` for `echo` and `print`.
+  The translated Policy row for `external-input` enables the mapped Vulnerability types from the `external` row and omits discarded names.
 
 Software structure: [design-taint-rules.md](design-taint-rules.md).
 

@@ -79,7 +79,6 @@ aborts the run. Output is deterministic: same input, identical bytes.
   sections.
 - Consumers load with a mapping that lists every vulnerability type and source
   kind the set uses; an unlisted name is the format library's `VocabularyException`.
-- The repository tests, not the consumer, prove the set decodes.
 
 ## Exception / Error Types
 

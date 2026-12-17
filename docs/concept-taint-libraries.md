@@ -37,7 +37,7 @@ A source read from files, stored records or another server uses `external-input`
 
 **With Set Merge:** All upstream Facts for a package are combined before mounting. This preserves the [whole-unit replacement contract](spec-merge.md) when several upstreams describe the same endpoint.
 
-The [design](design-taint-libraries.md) owns catalog selection, the importer and the output layout.
+The [import algorithm](spec-taint-libraries.md) combines declarations and endpoint lists into Library Sets. The [catalog and selection design](design-taint-libraries.md) connects each package to its Document Set.
 
 ## Scenarios
 

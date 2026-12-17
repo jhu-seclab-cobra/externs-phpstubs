@@ -2,7 +2,7 @@
 
 ## Problem
 
-Read inert upstream declarations and endpoint lists and produce one [Library Set](glossary/glossary-lookup.md#library-set) per selectable package, a catalog, notices, rejections and counts. A published Fact must resolve to a declaration with a Signature and use the Canonical Vocabulary. The importer executes no upstream code.
+Read inert upstream declarations and endpoint lists and produce one [Library Set](glossary/glossary-lookup.md#library-set) per selectable package, a catalog, notices, rejections and counts. A published [Fact](glossary/glossary-lookup.md#fact) must resolve to a declaration with a [Signature](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#signature) and use the [Canonical Vocabulary](glossary/glossary-lookup.md#canonical-vocabulary). The [lookup invariants](model-lookup.md#invariants) govern the mounted records. The importer executes no upstream code.
 
 ## Steps
 
@@ -24,12 +24,12 @@ Read inert upstream declarations and endpoint lists and produce one [Library Set
 
 - Every emitted callable and each method owner has a Signature.
 - Every retained endpoint row resolves its parameter to the final Signature.
-- Facts from different upstreams are combined before a whole replacement unit is mounted.
+- Facts from different upstreams are combined before a whole Override Unit is mounted.
 - Rejected input contributes no active Fact and retains its origin and reason.
 
 ## Termination
 
-The supplied trees, declarations and endpoint rows are finite. Trait expansion follows the finite supplied declaration graph; directly declared methods terminate resolution before inherited candidates. Unsupported inputs are rejected rather than followed into executable code.
+The supplied trees, declarations and endpoint rows are finite. Each trait search expands an owner at most once. Each inherited method search returns a direct declaration immediately and expands each missing owner and member pair at most once. Hierarchy traversal queues a supplied declaration only when it first enters the result. Cycles therefore add no repeated expansions.
 
 ## Complexity
 
