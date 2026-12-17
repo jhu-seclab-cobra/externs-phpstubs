@@ -32,7 +32,7 @@ taint-rules/
 ├── policy.yaml        # input gains xpath, scheme; external every input kind; path every external kind but scheme
 ├── sinks.yaml         # Argus, constructor, loader and stream-wrapper sinks; existing ports and kinds
 ├── sanitizers.yaml    # sanitizer facts psalm lacks: shell, html, sql, file, value-typing sanitizer facts for every kind; checks
-└── sources.yaml       # `input` for request data psalm does not taint, `$_SERVER` split by key into `path` and `input`; `external` for environment and stored data
+└── sources.yaml       # `input` for request data psalm does not taint, `$_SERVER` split by key into `path` and `input`; `external` for environment functions and stored data
 ```
 
 The canonical `schemei` declaration owns the HTML Tokenizer language. Its six
@@ -52,6 +52,10 @@ including its omitted default. Entries are sorted by subject spelling.
 | sinks.yaml | function, method, operation | Argument sinks and the invocation selector, specified below |
 | sanitizers.yaml | function | one declaration per subject; a value-typing sanitizer fact (`intval`, `md5`, ...) names every kind; a check names `argument(0)` and `accepts: true` with the `types` of a type predicate (`is_int`, `is_scalar`, ...) or the `within` class of a character check (`ctype_digit`, `is_numeric`, ...) with the kinds its class cannot carry |
 | sources.yaml | variable, function, method | one declaration per subject producing `input`, `external` or `path`; `$_SERVER` holds two declarations split by `keys` |
+
+The initial contents of `$_ENV` represent the process environment and carry
+no source Fact. The functions `getenv` and `apache_getenv` carry the Source
+kind `external`, which maps to `external-input`.
 
 ## Sink declarations
 

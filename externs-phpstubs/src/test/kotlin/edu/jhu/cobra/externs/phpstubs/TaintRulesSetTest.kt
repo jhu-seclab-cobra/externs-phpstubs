@@ -45,9 +45,12 @@ import kotlin.test.assertTrue
  * - `checks state type predicates and character checks` — verifies the type set, the class, and the covered kinds of representative checks
  * - `a digest covers its result only in hex form` — verifies each digest's sanitizer facts require `binary` false, its declared default
  * - `sanitizers and sources name the added escapes and source kinds` — verifies representative entries
- * - `a constructor that fetches or reads at construction is a sink` — verifies the SoapClient, SimpleXMLElement and finfo constructor facts, their ports, kinds and condition
- * - `a document loader sinks the path or URL it opens` — verifies the argument 0 `ssrf` and `file` facts of each loader, and that the merged record carries them
- * - `a builtin that reads a schema or WSDL sinks the URL it requests` — verifies the argument 0 `ssrf` fact alone of each such builtin, and that the merged record carries it
+ * - `a constructor that fetches or reads at construction is a sink`
+ *   verifies the SoapClient, SimpleXMLElement and finfo constructor facts, their ports, kinds and condition
+ * - `a document loader sinks the path or URL it opens`
+ *   verifies the argument 0 `ssrf` and `file` facts of each loader, and that the merged record carries them
+ * - `a builtin that reads a schema or WSDL sinks the URL it requests`
+ *   verifies the argument 0 `ssrf` fact alone of each such builtin, and that the merged record carries it
  * - `the psalm mapping translates the additions` — verifies the bundled mapping covers
  *   xpath, scheme, external and path
  */
@@ -274,6 +277,7 @@ internal class TaintRulesSetTest {
         assertTrue(sanitizersOf(FunctionSubject("intval")).containsAll(listOf("sql", "html", "shell", "xpath", "scheme")))
         assertEquals(setOf("input", "path"), sourcesOf(VariableSubject("_SERVER")))
         assertEquals(setOf("input"), sourcesOf(FunctionSubject("getallheaders")))
+        assertNull(unconditional[VariableSubject("_ENV")])
         assertEquals(setOf("external"), sourcesOf(FunctionSubject("getenv")))
         assertEquals(setOf("external"), sourcesOf(MethodSubject("PDOStatement", "fetchAll")))
         assertNull(unconditional[VariableSubject("_GET")])
