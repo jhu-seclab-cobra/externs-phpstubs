@@ -138,6 +138,7 @@
       optional: true
       default: 'null'
       byRef: true
+      writes: int
     returnType: string|array|null
     framelessArities: [3]
   propagation:
@@ -167,6 +168,7 @@
       optional: true
       default: 'null'
       byRef: true
+      writes: int
     - name: flags
       type: int
       optional: true

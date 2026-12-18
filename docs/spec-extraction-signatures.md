@@ -11,6 +11,10 @@ The [Signature](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356f
 1. A parameter is `optional` when it declares a default or is variadic, and
   `byRef` when declared `&` or tagged `@prefer-ref` in its doc comment
   (the interpreter passes such an argument by reference when it can).
+  In the bundled Signatures of `str_replace`, `str_ireplace`, `preg_replace`
+  and `preg_replace_callback`, the `count` parameter carries `writes: int`.
+  Its input type remains `mixed`. The output type is independent of the
+  return type and the flows into the result.
 2. A parameter whose default is a scalar literal (`true`, `false`, `null`, an
   integer, a decimal, or a quoted string with no escape or interpolation) also
   carries that literal as `default`, spelled as in the stub; any other default

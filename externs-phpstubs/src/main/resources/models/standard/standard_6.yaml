@@ -1843,6 +1843,7 @@
       optional: true
       default: 'null'
       byRef: true
+      writes: int
     returnType: string|array
   propagation:
   - from: argument(0)
@@ -1900,6 +1901,7 @@
       optional: true
       default: 'null'
       byRef: true
+      writes: int
     returnType: string|array
     framelessArities: [3]
   propagation:
