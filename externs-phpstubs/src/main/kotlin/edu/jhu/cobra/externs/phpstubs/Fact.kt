@@ -7,6 +7,7 @@ import edu.jhu.cobra.commons.phpmodels.CharacterBound
 import edu.jhu.cobra.commons.phpmodels.ClassSubject
 import edu.jhu.cobra.commons.phpmodels.KeyPattern
 import edu.jhu.cobra.commons.phpmodels.ModelSubject
+import edu.jhu.cobra.commons.phpmodels.OutputContext
 import edu.jhu.cobra.commons.phpmodels.Port
 import edu.jhu.cobra.commons.phpmodels.ReturnKind
 import edu.jhu.cobra.commons.phpmodels.SourceKindId
@@ -44,13 +45,16 @@ public data class SourceFact(
 
 /**
  * The vulnerability types a call neutralizes: in its result, or, with a [check], in the argument a call
- * returning the accepting value accepted. The check also carries the class or type set of that argument.
+ * returning the accepting value accepted. The check also carries the class or type set of that argument. A result
+ * fact with [contexts] neutralizes its types only in a value written into one of those output contexts; null means
+ * every context.
  */
 public data class SanitizerFact(
     override val owner: ModelSubject,
     override val condition: ArgPattern?,
     val vulnTypes: Set<VulnTypeId>,
     val check: ArgumentCheck?,
+    val contexts: Set<OutputContext>? = null,
 ) : Fact
 
 /**

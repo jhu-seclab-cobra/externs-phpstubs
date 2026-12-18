@@ -11,6 +11,8 @@
 # include and file out.
 # A `Location` target names another host only through a `//` or `scheme:` start; an alphabet without `/` or `:`, and
 # URL encoding, which encodes both, cover redirect. The base64 alphabet holds `/`, so base64_encode leaves redirect out.
+# strip_tags removes tags and keeps quotes, `=` and white space, so its result covers html only in element content:
+# inside an attribute value it can close the value and add an attribute.
 - subject:
     function: addslashes
   sanitizers:
@@ -171,6 +173,11 @@
     function: sqlite_escape_string
   sanitizers:
     - vulnTypes: [sql]
+- subject:
+    function: strip_tags
+  sanitizers:
+    - vulnTypes: [html]
+      contexts: [element]
 - subject:
     function: urlencode
   sanitizers:

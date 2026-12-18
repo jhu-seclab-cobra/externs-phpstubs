@@ -9,6 +9,7 @@ import edu.jhu.cobra.commons.phpmodels.FunctionSubject
 import edu.jhu.cobra.commons.phpmodels.MethodSubject
 import edu.jhu.cobra.commons.phpmodels.ModelEntry
 import edu.jhu.cobra.commons.phpmodels.ModelSubject
+import edu.jhu.cobra.commons.phpmodels.OutputContext
 import edu.jhu.cobra.commons.phpmodels.Port
 import edu.jhu.cobra.commons.phpmodels.SignatureInfo
 import edu.jhu.cobra.commons.phpmodels.SourceKindId
@@ -44,6 +45,8 @@ import kotlin.test.assertTrue
  * - `eval sinks keep only what PHP 8_5_11 evaluates` — verifies the eval construct stays and the removed eval paths are absent
  * - `curl keeps its request sink at the configuring call` — verifies the curl_setopt request sink
  * - `checks state type predicates and character checks` — verifies the type set, the class, and the covered kinds of representative checks
+ * - `strip_tags covers its result only in element content` — verifies the merged record's one fact lists the element
+ *   context, and an HTML encoder lists none
  * - `a digest covers its result only in hex form` — verifies each digest's sanitizer facts require `binary` false, its declared default
  * - `sanitizers and sources name the added escapes and source kinds` — verifies representative entries
  * - `a constructor that fetches or reads at construction is a sink`
@@ -267,6 +270,15 @@ internal class TaintRulesSetTest {
         assertTrue((Port.Argument(2) to "ssrf") in sinksOf(setopt))
         assertTrue(assertNotNull(PhpStubs.function("curl_setopt")).sinkFacts.isNotEmpty())
         assertNull(unconditional.getValue(FunctionSubject("curl_exec")).body.sinks)
+    }
+
+    @Test
+    fun `strip_tags covers its result only in element content`() {
+        val record = assertNotNull(PhpStubs.record(FunctionSubject("strip_tags")))
+        val fact = record.sanitizerFacts.single()
+        assertEquals(setOf(VulnType.XSS.id), fact.vulnTypes)
+        assertEquals(setOf(OutputContext.ELEMENT), fact.contexts)
+        assertNull(assertNotNull(PhpStubs.record(FunctionSubject("htmlspecialchars"))).sanitizerFacts.single().contexts)
     }
 
     @Test

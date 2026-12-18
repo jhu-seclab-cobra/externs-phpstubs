@@ -43,6 +43,14 @@ vulnTypes:
         - url-single-scheme
       words:
         url-attribute: [href, src, action, formaction, 'xlink:href']
+      # The output context of a value written at a state, read by the sanitizer facts that list contexts. A value
+      # written where an attribute value starts reads as unquoted, since its own first byte may open a quote; a state
+      # in a tag name, an attribute name, a comment or after a value names none.
+      contexts:
+        element: [text]
+        attribute-double: [value-double, url-double-start, url-double-scheme, url-double-fixed]
+        attribute-single: [value-single, url-single-start, url-single-scheme, url-single-fixed]
+        attribute-unquoted: [before-value, value-bare, url-before-value, url-bare-scheme, url-bare-fixed]
       states:
         text:
           rules:

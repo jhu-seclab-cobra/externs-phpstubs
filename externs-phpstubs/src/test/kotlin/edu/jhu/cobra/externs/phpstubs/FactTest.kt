@@ -6,6 +6,7 @@ import edu.jhu.cobra.commons.phpmodels.CharacterBound
 import edu.jhu.cobra.commons.phpmodels.CharacterClass
 import edu.jhu.cobra.commons.phpmodels.ClassSubject
 import edu.jhu.cobra.commons.phpmodels.FunctionSubject
+import edu.jhu.cobra.commons.phpmodels.OutputContext
 import edu.jhu.cobra.commons.phpmodels.Port
 import edu.jhu.cobra.commons.phpmodels.ReturnKind
 import edu.jhu.cobra.commons.phpmodels.SourceKindId
@@ -22,6 +23,7 @@ import kotlin.test.assertNull
  * - `an unconditional entry yields facts without a condition` — verifies the null condition
  * - `a conditional entry tags every fact with its pattern` — verifies condition propagation per fact kind
  * - `a sanitizer fact keeps its check` — verifies the checked argument, accepting value, and class
+ * - `a sanitizer fact keeps its output contexts` — verifies the listed contexts reach the fact
  * - `a source fact keeps its site and key patterns` — verifies the by-reference source shape
  * - `a source fact at the result has no site` — verifies the result-site source shape
  * - `a returns fact and its flow facts come from one value unit` — verifies the classification and the ports
@@ -64,6 +66,14 @@ internal class FactTest {
         val record = SetMerge.of(listOf(TestSets.mount(0, Verification.MANUAL, document))).records.getValue(f)
         val check = ArgumentCheck(Port.Argument(0), BoolVal(true), CharacterClass("[0-9]"))
         assertEquals(SanitizerFact(f, null, emptySet(), check), record.sanitizerFacts.single())
+    }
+
+    @Test
+    fun `a sanitizer fact keeps its output contexts`() {
+        val document = "- subject: {function: f}\n  sanitizers: [{vulnTypes: [xss], contexts: [element]}]\n"
+        val record = SetMerge.of(listOf(TestSets.mount(0, Verification.MANUAL, document))).records.getValue(f)
+        val expected = SanitizerFact(f, null, setOf(VulnTypeId("xss")), null, setOf(OutputContext.ELEMENT))
+        assertEquals(expected, record.sanitizerFacts.single())
     }
 
     @Test

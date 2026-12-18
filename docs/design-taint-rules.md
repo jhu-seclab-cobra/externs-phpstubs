@@ -40,7 +40,17 @@ target states cover the leading URL position before a bare value or inside eithe
 quote form, including an unfinished ASCII scheme name. The recognized attributes
 are `href`, `src`, `action`, `formaction` and `xlink:href`. Only the format's byte
 transition function is provided. Nested script, style and raw-text languages are
-outside this declaration.
+outside this declaration. The declaration also maps states to output contexts:
+`text` is element content; the value states and URL value states of each
+delimiter are a double-quoted, a single-quoted or an unquoted attribute value,
+where the state before an attribute value counts as unquoted. Every other state
+names no context.
+
+The one sanitizer fact that lists contexts is `strip_tags`: `html` in element
+content only, since the result keeps quotes, `=` and white space. The HTML
+encoders list none. Their safe contexts depend on `flags`, whose default is a
+constant expression the generated signature leaves without a value, so a flags
+condition cannot tell an omitted `flags` from `ENT_COMPAT`.
 
 Every document carries a header naming its provenance. Entry forms match
 the taint set's table in [design-taint.md](design-taint.md). The conditional sink entries are `SimpleXMLElement::__construct`, `when: [_, _, true]`,

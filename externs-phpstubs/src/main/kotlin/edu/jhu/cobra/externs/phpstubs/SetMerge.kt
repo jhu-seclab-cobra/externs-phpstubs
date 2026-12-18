@@ -182,7 +182,7 @@ internal class SetMerge private constructor(
 
                 OverrideUnit.SANITIZERS -> {
                     body.sanitizers.orEmpty().mapTo(sanitizerFacts) {
-                        SanitizerFact(owner, condition, it.vulnTypes, it.check)
+                        SanitizerFact(owner, condition, it.vulnTypes, it.check, it.contexts)
                     }
                 }
 

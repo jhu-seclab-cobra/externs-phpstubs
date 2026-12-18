@@ -1,5 +1,6 @@
 package edu.jhu.cobra.externs.phpstubs
 
+import edu.jhu.cobra.commons.phpmodels.OutputContext
 import edu.jhu.cobra.commons.phpmodels.TokenizerLanguage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,6 +17,8 @@ import kotlin.test.assertTrue
  * - `a position that is not URL start is not a target` — verifies text, comments, other attributes and fixed schemes
  * - `a comment reads as HTML does` — verifies the comment forms that end early
  * - `a closed tag returns to the text state` — verifies the start state, the six targets and the return to text
+ * - `a state names the output context of a value written there` — verifies element content, each attribute value
+ *   delimiter, URL attribute values, and the states inside a tag that name none
  */
 internal class SchemeTokenizerTest {
     private val language: TokenizerLanguage =
@@ -123,5 +126,21 @@ internal class SchemeTokenizerTest {
         assertEquals("text", language.start.name)
         assertEquals(6, language.targets.size)
         assertEquals(language.start, language.run(language.start, "<a href=\"x\">"))
+    }
+
+    @Test
+    fun `a state names the output context of a value written there`() {
+        fun contextAfter(text: String): OutputContext? = language.context(language.run(language.start, text))
+        assertEquals(OutputContext.ELEMENT, contextAfter("<p>"))
+        assertEquals(OutputContext.ATTRIBUTE_DOUBLE, contextAfter("<input value=\""))
+        assertEquals(OutputContext.ATTRIBUTE_DOUBLE, contextAfter("<a href=\"java"))
+        assertEquals(OutputContext.ATTRIBUTE_SINGLE, contextAfter("<a title='"))
+        assertEquals(OutputContext.ATTRIBUTE_SINGLE, contextAfter("<a href='"))
+        assertEquals(OutputContext.ATTRIBUTE_UNQUOTED, contextAfter("<a title="))
+        assertEquals(OutputContext.ATTRIBUTE_UNQUOTED, contextAfter("<a title=x"))
+        assertEquals(OutputContext.ATTRIBUTE_UNQUOTED, contextAfter("<a href=x"))
+        for (text in listOf("<a", "<a ti", "<a title=\"x\"", "<!-- ", "</p")) {
+            assertNull(contextAfter(text), text)
+        }
     }
 }
