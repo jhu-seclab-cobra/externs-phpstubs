@@ -28,9 +28,9 @@ Source assertions: [@argus-artifact; @modern-php-security].
 taint-rules/
 ├── index.txt          # build-generated manifest: sanitizers.yaml, sinks.yaml, sources.yaml
 ├── provenance.yaml    # producer externs-phpstubs review of Argus, the PHP manual and Synacktiv sec4dev 2020; verification manual
-├── vocabulary.yaml    # kinds xpath, scheme; source kinds external, path
-├── policy.yaml        # input gains xpath, scheme; external every input kind; path every external kind but scheme
-├── sinks.yaml         # Argus, constructor, loader and stream-wrapper sinks; existing ports and kinds
+├── vocabulary.yaml    # kinds xpath, scheme, redirect; source kinds external, path
+├── policy.yaml        # input gains xpath, scheme, redirect; external every input kind; path every external kind but scheme
+├── sinks.yaml         # Argus, constructor, loader, stream-wrapper and redirect sinks; existing ports and kinds
 ├── sanitizers.yaml    # sanitizer facts psalm lacks: shell, html, sql, file, value-typing sanitizer facts for every kind; checks
 └── sources.yaml       # `input` for request data psalm does not taint, `$_SERVER` split by key into `path` and `input`; `external` for environment functions and stored data
 ```
@@ -43,7 +43,8 @@ transition function is provided. Nested script, style and raw-text languages are
 outside this declaration.
 
 Every document carries a header naming its provenance. Entry forms match
-the taint set's table in [design-taint.md](design-taint.md). The conditional sink entry is `SimpleXMLElement::__construct`, `when: [_, _, true]`.
+the taint set's table in [design-taint.md](design-taint.md). The conditional sink entries are `SimpleXMLElement::__construct`, `when: [_, _, true]`,
+and `header`, `when: [{caselessPrefix: 'Location:'}]`, a [Caseless prefix](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/e20ddf87a9b93e4331d9764fe98cc854a757eb94/docs/glossary/glossary-models.md#caseless-prefix) condition.
 Digest sanitizers for `md5`, `sha1`, `hash` and `hash_hmac` require `binary` to be false,
 including its omitted default. Entries are sorted by subject spelling.
 
@@ -67,6 +68,7 @@ Each row below states the dangerous input consumed by the builtin. Receiver-trig
 | `finfo::__construct` | `argument(1)` | `file` |
 | `SoapClient::__construct` | `argument(0)` | `ssrf` |
 | `SimpleXMLElement::__construct` | `argument(0)` | `ssrf`, `file` when `dataIsURL` is true |
+| `header` | `argument(0)` | `header`, `redirect` when the line starts with `Location:`, ASCII letters compared without case |
 | `simplexml_load_file`, `tidy_parse_file`, `tidy_repair_file` | `argument(0)` | `ssrf`, `file` |
 | `Dom\HTMLDocument::createFromFile`, `DOMDocument::load`, `DOMDocument::loadHTMLFile` | `argument(0)` | `ssrf`, `file` |
 | `XMLReader::fromUri`, `XMLReader::open`, `tidy::__construct`, `tidy::parseFile`, `tidy::repairFile` | `argument(0)` | `ssrf`, `file` |
@@ -96,15 +98,26 @@ The write destination of `copy` retains `file` on `argument(1)`; it gains no `ss
 `readgzfile` retains its `html` sink. `imagecreatefromstring` consumes bytes rather
 than a path and is outside this rule. `readfile` already carries both path sinks.
 
+## Redirect Sink
+
+`header` sends a redirect for a line whose name before the first colon is `Location`; PHP
+compares that name with `strcasecmp`, which folds only the ASCII letters [@php-src]. The
+reference run on PHP 8.6.0 answers `Status: 302 Found` for `Location: /a`, `location: /a`
+and `LOCATION:/a`, and sends `Location : /a` and `X-To: /a` as plain lines. The `header`
+entry therefore conditions `redirect` on the Caseless prefix `Location:` and restates psalm's
+`header` point beside it. A target names another host only through a `//` or `scheme:` start,
+so a sanitizer whose output alphabet holds neither `/` nor `:`, and URL encoding, which
+encodes both, cover `redirect`; `base64_encode` does not, since its alphabet holds `/`.
+
 ## Validation Rules
 
-- Without a Vocabulary Mapping, validation requires the generated taint Vocabulary as context. The local Vocabulary declares only the four additions in [Resource Layout](#resource-layout).
+- Without a Vocabulary Mapping, validation requires the generated taint Vocabulary as context. The local Vocabulary declares only the five additions in [Resource Layout](#resource-layout).
 - Every entry omits the Signature and declares exactly one of the three taint Sections.
 - No entry's section equals the taint set's section for the same subject
   and condition.
 - A sinks entry whose subject the taint set also sinks contains every one
-  of the taint set's sink points.
-- A consumer's mapping lists every psalm kind, `xpath`, `scheme`, `input`,
+  of the taint set's sink points, with or without a condition.
+- A consumer's mapping lists every psalm kind, `xpath`, `scheme`, `redirect`, `input`,
   `external`, and `path`; an unlisted name is the format library's `VocabularyException`.
 
 ## Maintenance
@@ -121,3 +134,5 @@ Set loading raises the errors specified in [the resource design](design.md#excep
 ## Open Gaps
 
 - How can a sink Fact represent Scheme injection in the HTML output of `readgzfile` when argument 0 supplies a path and no argument identifies the URL position in the output?
+- A `Location:` line whose constant text fixes the host, `header('Location: https://example.com/' . $_GET['p'])`, matches the same Caseless prefix as a line the request controls from its start, so `redirect` is reported where no other host can be reached; the condition states no target position.
+- A redirect through another header line, `header('Refresh: 0; url=' . $_GET['u'])`, carries only the `header` point; no entry states `redirect` for it.

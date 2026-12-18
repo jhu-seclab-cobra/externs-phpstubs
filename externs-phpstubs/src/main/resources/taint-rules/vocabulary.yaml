@@ -4,6 +4,8 @@ vulnTypes:
     description: XPath injection
   - name: scheme
     description: Scheme injection
+  - name: redirect
+    description: Open redirect through the target of a `Location` header line
 sourceKinds:
   - name: external
     description: Data read from the environment, files, sockets, mail, LDAP, or stored records

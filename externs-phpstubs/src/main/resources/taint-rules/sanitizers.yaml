@@ -9,6 +9,8 @@
 # admits whitespace, which splits shell words and header lines, so it leaves shell and header out.
 # A letter class spells a function or file name, so ctype_alnum and ctype_xdigit leave callable,
 # include and file out.
+# A `Location` target names another host only through a `//` or `scheme:` start; an alphabet without `/` or `:`, and
+# URL encoding, which encodes both, cover redirect. The base64 alphabet holds `/`, so base64_encode leaves redirect out.
 - subject:
     function: addslashes
   sanitizers:
@@ -24,34 +26,34 @@
 - subject:
     function: bin2hex
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: boolval
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: crc32
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: ctype_alnum
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, eval, unserialize, ssrf, ldap, header, cookie, xpath]
+    - vulnTypes: [html, has_quotes, shell, sql, eval, unserialize, ssrf, ldap, header, cookie, xpath, redirect]
       check: {argument: argument(0), accepts: true, within: '[A-Za-z0-9]'}
 - subject:
     function: ctype_digit
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
       check: {argument: argument(0), accepts: true, within: '[0-9]'}
 - subject:
     function: ctype_xdigit
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, eval, unserialize, ssrf, ldap, header, cookie, xpath]
+    - vulnTypes: [html, has_quotes, shell, sql, eval, unserialize, ssrf, ldap, header, cookie, xpath, redirect]
       check: {argument: argument(0), accepts: true, within: '[0-9A-Fa-f]'}
 - subject:
     function: curl_escape
   sanitizers:
-    - vulnTypes: [html, scheme]
+    - vulnTypes: [html, scheme, redirect]
 - subject:
     function: dbx_escape_string
   sanitizers:
@@ -67,17 +69,17 @@
 - subject:
     function: floatval
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: hash
   when: [_, _, false]
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: hash_hmac
   when: [_, _, _, false]
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: htmlentities
   sanitizers:
@@ -93,7 +95,7 @@
 - subject:
     function: intval
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: is_array
   sanitizers:
@@ -129,7 +131,7 @@
 - subject:
     function: is_numeric
   sanitizers:
-    - vulnTypes: [html, has_quotes, sql, callable, eval, unserialize, include, ssrf, ldap, file, cookie, xpath]
+    - vulnTypes: [html, has_quotes, sql, callable, eval, unserialize, include, ssrf, ldap, file, cookie, xpath, redirect]
       check: {argument: argument(0), accepts: true, within: '[0-9eE.+\-INFA \t\n\r\x0B\f]'}
 - subject:
     function: is_object
@@ -147,24 +149,24 @@
     function: md5
   when: [_, false]
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: number_format
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: password_hash
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: rawurlencode
   sanitizers:
-    - vulnTypes: [html, scheme]
+    - vulnTypes: [html, scheme, redirect]
 - subject:
     function: sha1
   when: [_, false]
   sanitizers:
-    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+    - vulnTypes: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: sqlite_escape_string
   sanitizers:
@@ -172,4 +174,4 @@
 - subject:
     function: urlencode
   sanitizers:
-    - vulnTypes: [html, has_quotes, scheme]
+    - vulnTypes: [html, has_quotes, scheme, redirect]

@@ -18,6 +18,7 @@ vulnTypes:
   ldap: ldapi
   xpath: xpathi
   scheme: schemei
+  redirect: openredirect
   has_quotes: ignore
   cookie: ignore
   user_secret: ignore

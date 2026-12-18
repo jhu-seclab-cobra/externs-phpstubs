@@ -1,8 +1,8 @@
-# `external` reaches every kind `input` reaches, plus xpath; `input` gains xpath and scheme.
-# `path` reaches what `external` reaches except scheme.
+# `external` reaches every kind `input` reaches, plus xpath and redirect; `input` gains xpath, scheme and redirect.
+# `path` reaches what `external` reaches except scheme: a request path can start with `//`, which names another host.
 - sourceKind: input
-  enables: [xpath, scheme]
+  enables: [xpath, scheme, redirect]
 - sourceKind: external
-  enables: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme]
+  enables: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - sourceKind: path
-  enables: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath]
+  enables: [html, has_quotes, shell, sql, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, redirect]

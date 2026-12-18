@@ -31,6 +31,12 @@ Builtin lookup: the vocabulary every shipped set is translated into, the merge o
 
 ## Taint data
 
+### Open redirect
+- **Is a:** Vulnerability type
+- **Definition:** The Vulnerability type in which untrusted text chooses the target of a `Location` header line, so the response can send the client to another host (CWE-601).
+- **Example:** `header('Location: ' . $_GET['url'])` → `openredirect` at argument 0 of `header`.
+- **Source:** `VulnType.kt` `OPENREDIRECT`; `externs-phpstubs/src/main/resources/taint-rules/sinks.yaml`; `docs/design-taint-rules.md` Redirect Sink
+
 ### Scheme injection
 - **Is a:** Vulnerability type
 - **Definition:** The Vulnerability type in which untrusted text at the leading position of a URL attribute value can choose an executable URL scheme.

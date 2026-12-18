@@ -32,11 +32,12 @@ import kotlin.test.assertTrue
  * Tests for the hand-maintained taint rules set rooted at [StubResources.TAINT_RULES].
  *
  * - `taint rules set loads only over the taint vocabulary` — verifies the set's names resolve through the taint set's context
- * - `taint rules set declares its own additions` — verifies xpath, scheme, external, path
+ * - `taint rules set declares its own additions` — verifies xpath, scheme, redirect, external, path
  *   and the policy rows
  * - `every taint rules entry is an unsigned entry with exactly one taint section` — verifies the shape rule
  * - `no rules unit repeats a taint unit` — verifies each (subject, condition, section) differs from the taint set's
- * - `a taint rules sink over a taint subject adds to psalm's ports` — verifies restated entries are strict supersets
+ * - `a taint rules sink over a taint subject adds to psalm's ports` — verifies restated entries, conditional ones
+ *   included, are strict supersets
  * - `sinks follow the Argus lists` — verifies representative sinks per vulnerability type
  * - `no phar file function sinks unserialize` — verifies no sink point carries the unserialize vulnerability type
  * - `a deleted sink entry leaves psalm's points in the merged record` — verifies the merge keeps psalm's file sink and adds no unserialize
@@ -51,8 +52,10 @@ import kotlin.test.assertTrue
  *   verifies the argument 0 `ssrf` and `file` facts of each loader, and that the merged record carries them
  * - `a builtin that reads a schema or WSDL sinks the URL it requests`
  *   verifies the argument 0 `ssrf` fact alone of each such builtin, and that the merged record carries it
+ * - `a Location header line is a redirect sink` — verifies the `header` entry's Caseless prefix condition, its two
+ *   points, and the merged record's unconditional `headeri` fact beside the conditional `openredirect` fact
  * - `the psalm mapping translates the additions` — verifies the bundled mapping covers
- *   xpath, scheme, external and path
+ *   xpath, scheme, redirect, external and path
  */
 internal class TaintRulesSetTest {
     private val taint by lazy { DocumentSetLoader.load(StubResources.opener(StubResources.TAINT)) }
@@ -70,13 +73,14 @@ internal class TaintRulesSetTest {
 
     @Test
     fun `taint rules set declares its own additions`() {
-        assertEquals(setOf(VulnTypeId("xpath"), VulnTypeId("scheme")), rules.vocabulary.vulnTypes.keys)
+        val additions = setOf(VulnTypeId("xpath"), VulnTypeId("scheme"), VulnTypeId("redirect"))
+        assertEquals(additions, rules.vocabulary.vulnTypes.keys)
         assertEquals(setOf(SourceKindId("external"), SourceKindId("path")), rules.vocabulary.sourceKinds.keys)
         val bySourceKind = rules.policy.associate { it.sourceKind to it.enables }
-        assertEquals(setOf(VulnTypeId("xpath"), VulnTypeId("scheme")), bySourceKind.getValue(SourceKindId("input")))
+        assertEquals(additions, bySourceKind.getValue(SourceKindId("input")))
         val external = bySourceKind.getValue(SourceKindId("external"))
         assertTrue(external.containsAll(taint.policy.single().enables))
-        assertTrue(VulnTypeId("xpath") in external && VulnTypeId("scheme") in external)
+        assertTrue(external.containsAll(additions))
         assertEquals(external - VulnTypeId("scheme"), bySourceKind.getValue(SourceKindId("path")))
     }
 
@@ -104,8 +108,8 @@ internal class TaintRulesSetTest {
     @Test
     fun `a taint rules sink over a taint subject adds to psalm's ports`() {
         val psalm = taint.entries.filter { it.body.sinks != null }.associateBy { it.subject }
-        val restated = unconditional.values.filter { it.body.sinks != null && psalm[it.subject] != null }
-        assertTrue(restated.isNotEmpty())
+        val restated = rules.entries.filter { it.body.sinks != null && psalm[it.subject] != null }
+        assertTrue(restated.any { it.condition != null })
         for (entry in restated) {
             val base = psalm.getValue(entry.subject).body.sinks!!
             assertTrue(entry.body.sinks!!.containsAll(base), "${entry.subject}")
@@ -216,6 +220,20 @@ internal class TaintRulesSetTest {
     }
 
     @Test
+    fun `a Location header line is a redirect sink`() {
+        val entry = rules.entries.single { it.subject == FunctionSubject("header") }
+        assertEquals(ArgPattern(listOf(null), mapOf(0 to "Location:")), entry.condition)
+        assertEquals(setOf(Port.Argument(0) to "header", Port.Argument(0) to "redirect"), sinksOf(entry))
+        val merged = assertNotNull(PhpStubs.function("header")).sinkFacts
+        val byType = merged.groupBy({ it.vulnType }, { it.condition })
+        assertTrue(null in byType.getValue(VulnType.HEADERI.id))
+        assertEquals(listOf(entry.condition), byType.getValue(VulnType.OPENREDIRECT.id))
+        val condition = assertNotNull(entry.condition)
+        assertEquals(true, condition.matches(listOf(StrVal("location: /a"))))
+        assertEquals(false, condition.matches(listOf(StrVal("X-To: /a"))))
+    }
+
+    @Test
     fun `no phar file function sinks unserialize`() {
         for (entry in rules.entries) {
             val kinds =
@@ -272,7 +290,9 @@ internal class TaintRulesSetTest {
     fun `sanitizers and sources name the added escapes and source kinds`() {
         assertEquals(setOf("shell"), sanitizersOf(FunctionSubject("escapeshellarg")))
         assertEquals(setOf("html"), sanitizersOf(FunctionSubject("htmlspecialchars")))
-        assertEquals(setOf("html", "scheme"), sanitizersOf(FunctionSubject("rawurlencode")))
+        assertEquals(setOf("html", "scheme", "redirect"), sanitizersOf(FunctionSubject("rawurlencode")))
+        assertTrue("redirect" !in sanitizersOf(FunctionSubject("base64_encode")))
+        assertTrue("redirect" in sanitizersOf(FunctionSubject("bin2hex")))
         assertEquals(setOf("file"), sanitizersOf(FunctionSubject("basename")))
         assertTrue(sanitizersOf(FunctionSubject("intval")).containsAll(listOf("sql", "html", "shell", "xpath", "scheme")))
         assertEquals(setOf("input", "path"), sourcesOf(VariableSubject("_SERVER")))
@@ -318,8 +338,10 @@ internal class TaintRulesSetTest {
                 .single()
         assertEquals(setOf(SourceKindId("external-input")), getenv.sourceKinds)
         val external = mapped.policy.single { it.sourceKind == SourceKindId("external-input") }
-        val libraryTypes = setOf(VulnType.OPENREDIRECT.id, VulnType.NOSQLI.id, VulnType.TEMPLATEI.id)
+        val libraryTypes = setOf(VulnType.NOSQLI.id, VulnType.TEMPLATEI.id)
         assertEquals(VulnType.entries.map { it.id }.toSet() - libraryTypes, external.enables)
+        val location = mapped.entries.single { it.subject == FunctionSubject("header") }
+        assertEquals(setOf(Port.Argument(0) to "headeri", Port.Argument(0) to "openredirect"), sinksOf(location))
         assertNotNull(mapped.policy.singleOrNull { it.sourceKind == SourceKindId("user-input") })
         val path = mapped.policy.single { it.sourceKind == SourceKindId("server-path") }
         assertEquals(external.enables - VulnType.SCHEMEI.id, path.enables)

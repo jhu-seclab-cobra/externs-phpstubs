@@ -5,6 +5,9 @@
 # Constructor sinks (finfo, SimpleXMLElement, SoapClient) follow the PHP manual pages and the Synacktiv sec4dev 2020
 # slides "Modern PHP security" (Arbitrary instantiation), and were run on PHP 8.5.12. SimpleXMLElement reads its
 # first argument only when dataIsURL is true; its entry carries that condition.
+# header sends a redirect to the target of a line that starts with `Location:`; PHP compares the header name byte-wise
+# without case for ASCII letters (strcasecmp), so the entry carries a Caseless prefix condition and adds redirect beside
+# psalm's header point.
 # Document loaders (simplexml_load_file, tidy_parse_file, tidy_repair_file, Dom\HTMLDocument::createFromFile,
 # DOMDocument::load and loadHTMLFile, XMLReader::fromUri and open, tidy::__construct, parseFile and repairFile) open the
 # path or URL in argument 0 and parse the document; they follow the PHP manual pages, and each was run on PHP 8.5.12
@@ -358,6 +361,14 @@
       vulnType: ssrf
     - port: argument(1)
       vulnType: file
+- subject:
+    function: header
+  when: [{caselessPrefix: 'Location:'}]
+  sinks:
+    - port: argument(0)
+      vulnType: header
+    - port: argument(0)
+      vulnType: redirect
 - subject:
     function: highlight_file
   sinks:

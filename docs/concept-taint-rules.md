@@ -27,7 +27,7 @@ under the same mapping into this library's `BuiltinRecord`s.
   mounted above the taint set.
 
 **Scope Boundaries**
-- **Owned:** the set's files, the four names it adds to psalm's vocabulary,
+- **Owned:** the set's files, the five names it adds to psalm's vocabulary,
   the choice of which subjects and ports it states, and the classpath root
   constant that names it.
 - **Not Owned:** psalm's own assertions (the taint set), the Canonical
@@ -41,8 +41,8 @@ under the same mapping into this library's `BuiltinRecord`s.
 Argus sink lists ──review──┐
 psalm kind names ──────────┼──► taint-rules/
 builtin name list ─────────┘    ├── index.txt
-                                ├── vocabulary.yaml   (+ xpath, scheme; + external, path)
-                                ├── policy.yaml       (input → xpath, scheme; external → every kind; path → every kind but scheme)
+                                ├── vocabulary.yaml   (+ xpath, scheme, redirect; + external, path)
+                                ├── policy.yaml       (input → xpath, scheme, redirect; external → every kind; path → every kind but scheme)
                                 ├── sinks.yaml
                                 ├── sanitizers.yaml
                                 └── sources.yaml
@@ -66,12 +66,13 @@ merge: both taint sets → shared Vocabulary Mapping → Canonical Vocabulary
 **Data Contracts**
 - **With the taint Document Set:** The [validation rules](design-taint-rules.md#validation-rules) specify the Vocabulary needed without translation and the sink points a manual entry must retain.
 - **With the merge:** this library loads the set with the same psalm
-  mapping as the taint set, extended by the four names declared by the manual set.
+  mapping as the taint set, extended by the five names declared by the manual set.
   The [sink declarations](design-taint-rules.md#sink-declarations) pair the
-  `echo` and `print` ports with the Tokenizer language for `scheme`.
+  `echo` and `print` ports with the Tokenizer language for `scheme`, and
+  the `header` port with `redirect` for a `Location:` line.
   The sanitizers that encode the characters that fix a scheme
   (`urlencode`, `rawurlencode`, `curl_escape`) and the value-typing
-  sanitizers cover `scheme`; the HTML escapes do not.
+  sanitizers cover `scheme` and `redirect`; the HTML escapes do not.
   [Set Merge](spec-merge.md#edge-cases) determines which entry takes precedence.
 
 **Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the owning [procedure and software mapping](design-taint-rules.md) specifies this concern’s processing.
@@ -88,7 +89,7 @@ merge: both taint sets → shared Vocabulary Mapping → Canonical Vocabulary
   `$_SERVER['HTTP_REFERER']` an `input` source. Written at the start of an
   `href`, the second can open `javascript:`, the first cannot.
 - **Interaction:** The Vocabulary Mapping translates `external` to `external-input` for `getenv` and `path` to `server-path` for the selected server keys.
-  It translates `xpath` to `xpathi` for `DOMXPath::query` and `scheme` to `schemei` for `echo` and `print`.
+  It translates `xpath` to `xpathi` for `DOMXPath::query`, `scheme` to `schemei` for `echo` and `print`, and `redirect` to `openredirect` for `header`.
   The translated Policy row for `external-input` enables the mapped Vulnerability types from the `external` row and omits discarded names.
 
 Software structure: [design-taint-rules.md](design-taint-rules.md).

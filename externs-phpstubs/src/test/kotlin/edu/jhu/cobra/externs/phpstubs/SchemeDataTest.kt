@@ -36,7 +36,7 @@ internal class SchemeDataTest {
 
     @Test
     fun `a value transform covers scheme injection when it covers every other type`() {
-        val libraryTypes = setOf(VulnType.OPENREDIRECT.id, VulnType.NOSQLI.id, VulnType.TEMPLATEI.id)
+        val libraryTypes = setOf(VulnType.NOSQLI.id, VulnType.TEMPLATEI.id)
         val others = VulnType.entries.map { it.id }.toSet() - libraryTypes - scheme
         val whole = PhpStubs.sanitizerFacts.filter { it.vulnTypes.containsAll(others) }
         assertTrue(whole.map { it.owner }.toSet().containsAll(listOf("intval", "floatval", "md5").map(FunctionSubject::parse)))
