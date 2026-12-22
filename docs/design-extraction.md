@@ -23,10 +23,9 @@ rules: [design.md](design.md).
   completed write left them.
 - **Dependency roles:** Readers and writers: `php_src`. Each producer has one `main`.
 
-The four commands `extract_hierarchy.py`, `extract_signatures.py`,
-`extract_members.py` and `extract_throws.py` each take `--php-src <root>` (a checkout at tag `php-8.5.11`) and
-`--models <models dir>`, write the generated documents under `models/` in
-place, and never write `language/`, `manual/`, or `provenance.yaml`.
+Run the four [producers](#caller-examples) with `--php-src <root>` pointing to a checkout of
+[@php-src] and `--models <models dir>`. They update generated documents in place
+and leave `language/`, `manual/` and `provenance.yaml` untouched.
 Output is deterministic, and a second run over its own output changes
 nothing.
 
@@ -120,9 +119,8 @@ php-src to the generated documents. Inputs, outputs and rules:
 
 ### reflect.php
 
-The test oracle of the generated set: `php tools/reflect.php` on a PHP
-8.5.11 build prints the fixture for `externs-phpstubs/src/test/resources/reflection/php_8_5_11.tsv`, one
-sorted tab-separated line per internal declaration the build reflects.
+Run `php tools/reflect.php` with a build of [@php-src] to produce the sorted
+tab-separated fixture `externs-phpstubs/src/test/resources/reflection/php_8_5_11.tsv`.
 
 | Line | Fields |
 |------|--------|

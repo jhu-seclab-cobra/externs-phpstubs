@@ -4,7 +4,7 @@ Established vocabulary of externs-phpstubs. Every term names one concept, and a 
 
 ## Conventions
 
-The bibliography is `docs/references.bib`.
+The bibliography is `docs/references.bib` in the Zotero collection `CobraPHP Docs`.
 Source locations are relative to `externs-phpstubs/src/main/kotlin/edu/jhu/cobra/externs/phpstubs/`. A Source that names a document starts at the repository root.
 
 ## Files
