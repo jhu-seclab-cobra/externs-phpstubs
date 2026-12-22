@@ -37,6 +37,7 @@ Each imported term is defined only in its linked owning entry.
 | Vulnerability type | [commons-phpmodels Vulnerability type](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-vocabulary.md#vulnerability-type) |
 | Vocabulary | [commons-phpmodels Vocabulary](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-vocabulary.md#vocabulary) |
 | Tokenizer language | [commons-phpmodels Tokenizer language](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-vocabulary.md#tokenizer-language) |
+| Tokenizer state | [commons-phpmodels Tokenizer state](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-vocabulary.md#tokenizer-state) |
 | Policy | [commons-phpmodels Policy](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-vocabulary.md#policy) |
 | Document Set | [commons-phpmodels Document Set](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#document-set) |
 | Vocabulary Mapping | [commons-phpmodels Vocabulary Mapping](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#vocabulary-mapping) |
