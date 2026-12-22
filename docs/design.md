@@ -172,4 +172,6 @@ extension-set error surfaces from the `with` call that mounts it.
   to recover the PHP value? For example, `M_PI === 3.141592653589793` is
   true in PHP, but the declared value is `3.14159265358979`.
 
+- **Standalone model glossary.** The sink rule states “The conditional sink entries are `SimpleXMLElement::__construct`, `when: [_, _, true]`, and `header`, `when: [{caselessPrefix: 'Location:'}]`, a Caseless prefix condition.” The tokenizer description states “The declaration also maps states to output contexts: `text` is element content; the value states and URL value states of each delimiter are a double-quoted, a single-quoted or an unquoted attribute value, where the state before an attribute value counts as unquoted.” The version of commons-phpmodels in `gradle/libs.versions.toml:10` lacks both the Caseless prefix entry cited by `docs/glossary/glossary.md:33` and `docs/design-taint-rules.md:56-57` and the Output context entry needed by `docs/design-taint-rules.md:43-49`. Its `docs/glossary/glossary-models.md:35-40` goes from Condition to Value unit, and `docs/glossary/glossary-vocabulary.md:36-39` ends with Tokenizer state. Which definitions should the standalone documentation cite for these two terms?
+
 [Resource and extraction coverage gaps](design-gaps.md) preserve the known constant, endpoint and producer limitations.
