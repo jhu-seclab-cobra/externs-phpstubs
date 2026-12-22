@@ -7,8 +7,7 @@
   differ from PHP 8.5.12 (`E_ALL` 32767 against 30719, `FILTER_VALIDATE_MAC`
   281 against 276, `OPENSSL_ALGO_MD5` 4 against 2); the cause (PHP version or
   declaration error) is not established.
-- How should the constant producer cover the missing extension declarations? The models declare 242 of the 3025 constants PHP 8.5.12 defines (extension constants such as `FILEINFO_*`,
-  `LIBXML_*` and `SOAP_*` among the missing ones; `CURLOPT_URL`, `SEEK_SET` and `LOCK_EX` are declared). A call
+- How should the constant producer cover the missing extension declarations? The reported comparison found declarations for 242 of the 3025 global constants defined by PHP 8.5.12. Reproducing that intersection requires the PHP build configuration and enabled extension list, both missing from the comparison. Missing examples include `FILEINFO_*`, `LIBXML_*` and `SOAP_*` constants. The models declare `CURLOPT_URL`, `SEEK_SET` and `LOCK_EX`. A call
   with an undeclared constant as an argument is reported by no sink, so `new finfo(FILEINFO_NONE, $_GET['m'])` and
   `new SimpleXMLElement($_GET['u'], LIBXML_NOENT, true)` report nothing while the same calls with the literal flag
   report their constructor sink.

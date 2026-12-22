@@ -4,7 +4,7 @@
 
 Read php-src stub declarations, compiler dispatch and native argument-reception code. Produce callable Signatures with source-established parameter/default, one-opcode and named-extra facts. A fact is admitted only when every source alternative the rule covers establishes it; an unsupported mandatory source form fails extraction, while an unproved optional reception policy remains absent.
 
-The [Signature](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#signature) follows the [declaration invariants](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-declarations.md#invariants). Each [Handler](glossary/glossary-extraction.md#handler) supplies evidence for named argument reception.
+The [Signature](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#signature) follows the [declaration invariants](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model-declarations.md#invariants). Only ordinary [Handlers](glossary/glossary-extraction.md#handler) supply evidence for named argument reception.
 
 ## Steps
 

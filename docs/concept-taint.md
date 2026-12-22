@@ -70,7 +70,7 @@ merge: set loader(taint/, canonical vocabulary, mapping) ─► entries in canon
   and a vocabulary mapping that lists every psalm kind and the source kind
   `input`. An unlisted name fails loading; only a name explicitly mapped to discard is dropped.
 
-**Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the owning [procedure and software mapping](design-taint.md) specifies this concern’s processing.
+**Internal Processing Flow:** [Generated taint declarations](design-taint.md) pass through the shared Vocabulary Mapping.
 
 ## 4. Scenarios
 
@@ -82,9 +82,6 @@ merge: set loader(taint/, canonical vocabulary, mapping) ─► entries in canon
   filter argument equals one of five sanitize-filter values. The set states
   five conditional entries, one per value; a call matching none keeps no
   sanitizer Fact.
-- **Interaction:** the mapping discards psalm's `has_quotes`. The
-  `urlencode` entry, which neutralizes `html` and `has_quotes`, arrives with
-  `html` alone; an entry whose every kind is discarded arrives not at all.
-  The format library applies these explicit mapping entries.
+- **Interaction:** the mapping discards psalm's `has_quotes`. The generated `urlencode` assertion maps to `xss`. The manual assertion wins for the same key and supplies `xss`, `schemei` and `openredirect`.
 
 Software structure: [design-taint.md](design-taint.md).

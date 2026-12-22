@@ -3,10 +3,7 @@
 ## 1. Context
 
 **Problem Statement**
-The generated set states Facts about PHP builtins that only
-the interpreter's own source decides: which class a builtin class extends,
-which parameters a builtin function declares, and which exception classes
-its implementation may throw. A stub-only declaration does not establish the exception classes thrown by its native implementation. php-src at the pinned release states all three: its stub files are the
+Signatures in the generated set describe class hierarchies and callable parameters. Throws Facts identify exceptions that native implementations may throw. A stub-only declaration does not establish the exception classes thrown by its native implementation. php-src at the pinned release states all three: its stub files are the
 declarations the interpreter's argument metadata is generated from, and its
 C sources are the implementations.
 
@@ -19,16 +16,12 @@ php-src release, beside the upstream stub conversion
 - **Inputs:** one php-src checkout at the pinned release tag: its stub
   files, its function entry tables, and its C sources, including native
   object-handler declarations and implementations.
-- **Outputs:** class hierarchies, final-class status, effective object-handler
-  Facts, callable signatures, property and class constant types,
-  and throws sections of the generated entries; entries for every php-src declaration absent from the generated set.
+- **Outputs:** Class hierarchies, finality and effective object-handler tables, callable Signatures, typed properties and class constants, and throws Sections where extraction establishes them. The producers add missing entries for supported declarations.
 - **Connections:** php-src → hierarchy extraction → signature extraction
   → member extraction → throws extraction → `models/**` → the merge ([concept-lookup.md](concept-lookup.md)).
 
 **Scope Boundaries**
-- **Owned:** reading php-src, placing the entry of every php-src declaration in the document of its extension, rewriting its declaration
-  fields and established effective object-handler Facts,
-  signature, member types, and throws of a generated entry.
+- **Owned:** Place supported declarations by extension and update their generated fields under the [extraction design](design-extraction.md).
 - **Not Owned:** the format of a throws section and what it asserts
   ([commons-phpmodels model](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model.md)); value units, which the value
   rules set states; the hand-declared `language/` and `manual/` documents.

@@ -7,7 +7,7 @@ Applications can call third-party libraries whose implementation is absent from 
 This module supplies selectable Document Sets to the existing lookup.
 
 - **Inputs:** Signatures and endpoint annotations [@psalm-plugin-laravel; @psalm-plugin-doctrine; @psalm7], named-parameter endpoint lists [@phpstan-security], and class-qualified endpoint rows [@codeql-php].
-- **Outputs:** Records with a Signature in the Canonical Vocabulary.
+- **Outputs:** Records with Signatures and Facts. The Facts use the Canonical Vocabulary.
 - **Connections:** Upstream declarations and Facts → Library Set → Set Merge → builtin lookup.
 - **Owned:** Importing, package selection, attribution, notices and explicit rejection of unsupported input.
 - **Not Owned:** Executing library bodies, resolving application facades, or selecting a version from application dependencies.

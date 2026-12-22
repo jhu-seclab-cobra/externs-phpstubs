@@ -26,7 +26,7 @@ Signatures come from declarations [@psalm-plugin-laravel; @psalm-plugin-doctrine
 
 `libraries: List<LibrarySet>` reads the machine-readable catalog lazily. Duplicate package names, unexpected fields or malformed roots raise `StubIndexInvalidException`.
 
-`withLibraries(vararg packages: String): PhpStubs` resolves every package before mounting, preserving the supplied order. It mounts those roots with generated-set validation and no Vocabulary Mapping through the existing `extend` path. Unknown names raise `IllegalArgumentException`. The companion starts from the bundled lookup; an instance extends its own mounts. `with(roots)` and `with(dirs)` retain their existing behavior.
+`withLibraries(vararg packages: String): PhpStubs` resolves every package before mounting, preserving the supplied order. It mounts those roots with generated-set validation and no Vocabulary Mapping through the existing `extend` path. Unknown names raise `IllegalArgumentException`. The companion starts from the bundled lookup; an instance extends its own mounts. Both `with` overloads append consumer Document Sets in argument order.
 
 
 
@@ -46,7 +46,7 @@ taint-libraries/
 
 Each selectable root holds one model document. Every callable entry has a Signature; each method's owner has a class Signature. `verification` is `generated`. The producer and document header name all contributing upstream identities. Each entry's `from` comment names its declaration and Fact origins. A rejection-only directory has no manifest and is absent from the catalog.
 
-The build's `ProcessResources` action generates each selectable root's `index.txt`, as it does for the bundled roots. Source resources contain no per-root manifest; the importer excludes manifests from its output and comparison.
+The build's `ProcessResources` action generates each selectable root's `index.txt`, as it does for the bundled roots. The importer emits no manifest. It compares every file under the source root against its output, so a nonempty source manifest counts as a difference.
 
 Each root carries the MIT notice for every upstream it uses. Where the supplied tree has only a license declaration, the importer constructs the MIT text using its declared authors.
 
@@ -85,7 +85,7 @@ println(record?.sinkFacts)
 
 ## Open Gaps
 
-- How should dynamic endpoints without native declarations be represented? Fifty-one `laravel/framework` rows remain rejected as `no-signature`: the pinned release declares no method for the raw-clause methods that `Illuminate\Database\Eloquent\Builder` forwards through `__call` (8), `Illuminate\Support\Facades\Http` (6) and `Illuminate\Support\Facades\Request` (29). `Illuminate\Http\Request::validate` is declared only by a PHPDoc `@method` tag and a macro, and `validated` and `safe` are declared only on `Illuminate\Foundation\Http\FormRequest` (3). The short name `Storage` in the five `Storage` rows matches two release classes, `Illuminate\Container\Attributes\Storage` and `Illuminate\Support\Facades\Storage`, so the row stays unresolved (5). The other eight packages have no `no-signature` row.
+- How should dynamic endpoints without native declarations be represented? Fifty-one `laravel/framework` rows remain rejected as `no-signature`: the pinned release declares no method for the raw-clause methods that `Illuminate\Database\Eloquent\Builder` forwards through `__call` (8), `Illuminate\Support\Facades\Http` (6) and `Illuminate\Support\Facades\Request` (29). `Illuminate\Http\Request::validate` is declared only by a PHPDoc `@method` tag and a macro, and `validated` and `safe` are declared only on `Illuminate\Foundation\Http\FormRequest` (3). The short name `Storage` in the five `Storage` rows matches two release classes, `Illuminate\Container\Attributes\Storage` and `Illuminate\Support\Facades\Storage`, so the row stays unresolved (5). Among the nine pinned releases, only `laravel/framework` has rejections marked `no-signature`.
 - Which additional using classes have evidence of request data? A trait source Fact reaches only the using classes an upstream names, so the data holders `Fluent`, `ComponentAttributeBag`, `UriQueryString` and `CommandInput` of `laravel/framework` get no `InteractsWithData` source: no upstream says they hold request data, and they are generic containers, template attributes, query strings of any URI and console arguments. A request-derived instance of these classes is therefore not a source. Trait sink Facts are copied onto unnamed using classes as well, for example the header sinks on `Illuminate\Http\JsonResponse`.
 - How should facade dispatch without an explicit declaration be represented? Facade `__callStatic` dispatch beyond explicitly declared subjects is not resolved by `read_psalm`.
 - How should receiver-state flows be represented? Receiver-state flows, such as constructing a raw clause and later executing a query, are not represented by imported endpoints; immediate sink annotations retain upstream approximations.

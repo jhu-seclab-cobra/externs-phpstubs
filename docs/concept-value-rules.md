@@ -55,14 +55,11 @@ merge: models/ (generated) ◄──ranked below── value-rules/ (manual), pe
   so under the default precedence its units outrank the generated ones
   whatever the mount order.
 
-**Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the owning [procedure and software mapping](design-value-rules.md) specifies this concern’s processing.
+**Internal Processing Flow:** [Reviewed Value units](design-value-rules.md) enter Set Merge alongside generated declarations.
 
 ## 4. Scenarios
 
-- **Typical:** `strlen` has a signature and no flow annotation. The set
-  states `returns: num` with the first argument flowing to the result; the
-  consumer's value summary is an unknown value of the declared return type
-  instead of an unknown value of any type.
+- **Typical:** The generated Signature of `strlen` declares an integer result. Its reviewed Value unit states `returns: num`, a flow from `argument(0)` to the result and `effects: []`. The caller determines the result value.
 - **Boundary:** `print_r` returns its rendering only when the second
   argument is true. A conditional entry states that case; the
   unconditional entry states a boolean result with no flow.

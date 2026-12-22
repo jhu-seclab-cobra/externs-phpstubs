@@ -16,7 +16,7 @@
 - **[commons-phpmodels]** `ModelBody.throws` distinguishes no assertion (null) from no exceptions within the [format boundary](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/model.md#relations) (empty set).
 - **[commons-phpmodels]** `ModelBody.characters` supplies the optional character bound.
 - **[commons-phpmodels]** `ModelBody.valueUnit()` at the catalog pin groups returns, propagation and characters.
-- **[commons-phpmodels]** [Record assembly](spec-merge.md#steps) requires `ModelBody.callbacks` and `ModelBody.effects`, both absent from the catalog pin.
+- **[commons-phpmodels]** The standalone catalog pin lacks `ModelBody.callbacks`, `ModelBody.effects`, `Propagation.unchanged` and `SanitizerDecl.contexts` used by [record assembly](spec-merge.md#steps). It also lacks `ParameterInfo.writes` for [replacement counts](spec-extraction-signatures.md#steps), `ArgPattern.caselessPrefixes` for conditional sinks and `TokenizerDecl.contexts` for the bundled Vocabulary. The composite build substitutes a local commons-phpmodels checkout that defines these fields.
 - **[commons-phpmodels]** `ArgumentCheck(argument, accepts, within, types)` ties a result test to an argument.
 - **[commons-phpmodels]** `VocabularyMapping.apply` preserves an explicit type or character check when translation discards all its vulnerability names.
 - **[commons-phpmodels]** `DocumentSetException.path` identifies the listed document that failed to load.

@@ -145,8 +145,7 @@ fixture directory ship their own manifest. Set layouts:
 | `StubIndexInvalidException(reason, cause?)` | The set load or merge fails for any other reason (commons-phpmodels cause attached), a bundled set ships without `provenance.yaml`, a generated-set rule is violated, a conditional entry declares a signature, or a class alias collides with another class key ([alias-key step](spec-merge.md#steps)) |
 | `IllegalArgumentException` | A lookup name is not a PHP identifier spelling (raised by the commons-phpmodels subject creator) |
 
-Every bundled-set error surfaces on first access to `PhpStubs`; an
-extension-set error surfaces from the `with` call that mounts it.
+First access to `PhpStubs` loads the five default roots. First access to `libraries` loads the catalog. Failures loading consumer Document Sets surface from `with`, and failures loading selected Library Sets surface from `withLibraries`.
 
 ## Validation Rules
 

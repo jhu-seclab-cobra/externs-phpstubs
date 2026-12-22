@@ -84,4 +84,4 @@ The returns fact carries the selected value unit’s callback declarations and e
 
 ## Exception / Error Types
 
-`MountSequence` classifies load failures as [resource errors](design.md#exception--error-types); `SetMerge.of` propagates those errors.
+`MountSequence` classifies load failures as [resource errors](design.md#exception--error-types) before merge construction. `SetMerge.of` rejects conditional Signatures and colliding Class alias keys during construction.

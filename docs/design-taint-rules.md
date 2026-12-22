@@ -52,8 +52,8 @@ encoders list none. Their safe contexts depend on `flags`, whose default is a
 constant expression the generated signature leaves without a value, so a flags
 condition cannot tell an omitted `flags` from `ENT_COMPAT`.
 
-Every document carries a header naming its provenance. Entry forms match
-the taint set's table in [design-taint.md](design-taint.md). The conditional sink entries are `SimpleXMLElement::__construct`, `when: [_, _, true]`,
+Every document carries a header naming its provenance. The manual documents extend the [generated entry forms](design-taint.md) with the invocation operation, conditional sinks and sources selected by key.
+The conditional sink entries are `SimpleXMLElement::__construct`, `when: [_, _, true]`,
 and `header`, `when: [{caselessPrefix: 'Location:'}]`, a [Caseless prefix](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/e20ddf87a9b93e4331d9764fe98cc854a757eb94/docs/glossary/glossary-models.md#caseless-prefix) condition.
 Digest sanitizers for `md5`, `sha1`, `hash` and `hash_hmac` require `binary` to be false,
 including its omitted default. Entries are sorted by subject spelling.
@@ -61,7 +61,7 @@ including its omitted default. Entries are sorted by subject spelling.
 | Document | Subject kinds | Content |
 |----------|---------------|---------|
 | sinks.yaml | function, method, operation | Argument sinks and the invocation selector, specified below |
-| sanitizers.yaml | function | one declaration per subject; a value-typing sanitizer fact (`intval`, `md5`, ...) names every kind; a check names `argument(0)` and `accepts: true` with the `types` of a type predicate (`is_int`, `is_scalar`, ...) or the `within` class of a character check (`ctype_digit`, `is_numeric`, ...) with the kinds its class cannot carry |
+| sanitizers.yaml | function | Result entries list applicable kinds. The lists for `intval` and nonbinary `md5` omit `user_secret` and `system_secret`. Checks on `argument(0)` use `accepts: true` with `types` for type predicates or `within` for character bounds. |
 | sources.yaml | variable, function, method | one declaration per subject producing `input`, `external` or `path`; `$_SERVER` holds two declarations split by `keys` |
 
 The initial contents of `$_ENV` represent the process environment and carry
@@ -111,9 +111,7 @@ than a path and is outside this rule. `readfile` already carries both path sinks
 ## Redirect Sink
 
 `header` sends a redirect for a line whose name before the first colon is `Location`; PHP
-compares that name with `strcasecmp`, which folds only the ASCII letters [@php-src]. The
-reference run on PHP 8.6.0 answers `Status: 302 Found` for `Location: /a`, `location: /a`
-and `LOCATION:/a`, and sends `Location : /a` and `X-To: /a` as plain lines. The `header`
+compares that name with `strcasecmp`, which folds only the ASCII letters [@php-src]. The Condition matches `Location: /a`, `location: /a` and `LOCATION:/a`. It excludes `Location : /a` and `X-To: /a`. The `header`
 entry therefore conditions `redirect` on the Caseless prefix `Location:` and restates psalm's
 `header` point beside it. A target names another host only through a `//` or `scheme:` start,
 so a sanitizer whose output alphabet holds neither `/` nor `:`, and URL encoding, which

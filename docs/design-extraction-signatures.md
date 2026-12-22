@@ -11,7 +11,7 @@
 
 ### Signature producer
 
-`extract_signatures.main()` takes `--php-src` and `--models`, reads source stubs and compiler/native reception inputs, and rewrites callable Signature fields in place. A successful second run over the same inputs writes identical bytes. It preserves unrelated sections; source admission, parameter defaults, arities, conditional variants and field preservation follow [Signature extraction](spec-extraction-signatures.md).
+`extract_signatures.main()` takes `--php-src` and `--models`, reads source stubs and compiler/native reception inputs, and rewrites callable Signature fields in place. A second pass over its own output with the same source writes identical bytes. It preserves unrelated sections; source admission, parameter defaults, arities, conditional variants and field preservation follow [Signature extraction](spec-extraction-signatures.md).
 
 `named_extras.read_policies(program, keys)` consumes the shared C program and callable keys and returns source-established policies for variadic parameters. An unproved optional policy is absent; mandatory source failures propagate `ExtractionFailure`. Its component modules own reception counts, binding admission, memory transport and admitted call-context APIs.
 
@@ -36,3 +36,7 @@ python3 tools/extract_members.py --php-src /path/to/php-src --models /path/to/mo
 ```
 
 The commands consume the hierarchy producer’s output. Verify emitted Signatures through the existing model decoder; the test owners are `tools/test_extract_members.py`, `MemberSignaturesTest`, `tools/test_named_extras.py`, `BuiltinNamedExtrasTest`, `tools/test_compile_facts.py` and `OneOpcodeCompileTest`.
+
+## Open Gaps
+
+- **Replacement counts.** The four [replacement counts](spec-extraction-signatures.md#steps) carry `writes: int` in the bundled Signatures. In `tools/extract_signatures.py`, `rewrite` replaces each matching Signature and `Parameter.render` emits no `writes` field. Which source should establish the output type during regeneration?

@@ -79,15 +79,10 @@ set's load. Every format rule — subject spellings, ports, sections,
 conditions, signatures, arity, mapping translation and the dropping of
 elements left without a name — is applied there and not restated here.
 
-Reading a record from `inForce` is a key scan: the record of subject `s`
-exists when any key starts with `s`; its signature is that of the entry in
-force for `(s, none, signature)`, or none; its Facts are the elements of
-every entry in force for a key that starts with `s`, each carrying that
-key's condition, in condition order, then unit order (signature, value,
-sources, sinks, sanitizers, throws), then document order.
+For each subject in `inForce`, assemble one record with the unconditional Signature if present and the Facts from each selected Override Unit under its Condition. Within each Fact kind, preserve first-seen Condition order and then document order. The combined list follows [record order by kind](llms/stubs.md#enumeration-and-records).
 
 Replacement of the Value unit replaces its effects assertion under the existing subject, condition and unit key: the value entry in force supplies the returns, flows, characters, callback declarations and effects assertion together, and a replacing entry without `effects` leaves the key with no assertion.
-The existing `ReturnsFact` of the winning unit carries the assertion with the return classification and callback declarations, and only when the provenance in force for that key is a Set Provenance with Verification `manual`. A consumer set without `provenance.yaml`, which ranks as manual, and a set stating `generated` withhold the assertion: rank orders entries, while the assertion requires a set reviewed by hand.
+The winning `ReturnsFact` carries the return classification and callback declarations. It carries the effects assertion only if the winning entry’s Set Provenance states Verification `manual`. A consumer set without `provenance.yaml`, which ranks as manual, and a set stating `generated` withhold the assertion: rank orders entries, while the assertion requires a set reviewed by hand.
 
 ### Edge Cases
 

@@ -31,7 +31,7 @@ Resource roots and opener API: [StubResources](design.md#stubresources-object).
 ```
 taint/
 ├── index.txt          # build-generated manifest: sanitizers.yaml, sinks.yaml, sources.yaml
-├── provenance.yaml    # producer tools/extract_taint.py over vimeo/psalm 5.6.0; verification generated
+├── provenance.yaml    # producer identity and generated Verification
 ├── vocabulary.yaml    # psalm's taint kinds as vulnerability types; source kind `input`
 ├── policy.yaml        # one row: input enables every kind of psalm's input group
 ├── sinks.yaml         # dictionary + @psalm-taint-sink: one entry per subject
@@ -55,8 +55,7 @@ value. A variadic dangerous parameter is stated at its own position only.
 
 ## Extraction
 
-`tools/extract_taint.py` (Python 3, standard library) reads one psalm
-checkout and writes every file of the set except the manifest:
+`tools/extract_taint.py` (Python 3, standard library) reads a psalm checkout and writes the Vocabulary, Policy, sinks, sanitizers and sources. It leaves Set Provenance and the manifest untouched.
 
 | Input (relative to the psalm root) | Yields |
 |------------------------------------|--------|
@@ -66,8 +65,7 @@ checkout and writes every file of the set except the manifest:
 | `stubs/**/*.phpstub` docblocks | `@psalm-taint-sink kind $param` → sink at the parameter's position; `@psalm-taint-escape kind` → sanitizer; `@psalm-taint-escape ($param is N ? 'kind' : null)` → conditional sanitizer; `@psalm-taint-source input` → source |
 | `.../Fetch/VariableFetchAnalyzer.php` | the superglobal names psalm taints |
 
-Arguments: `--psalm <root>`, `--out <taint dir>`; the psalm version is read
-from the checkout's Composer metadata when present. A parameter name that
+Pass `--psalm <root>` and `--out <taint dir>`. The producer reads the version from `<root>/../../composer/installed.json` and uses `unknown` when the file, the `vimeo/psalm` package or its version is absent. A parameter name that
 does not occur in the stub signature, or a kind absent from `TaintKind`,
 aborts the run. Output is deterministic: same input, identical bytes.
 

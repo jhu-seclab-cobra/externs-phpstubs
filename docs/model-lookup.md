@@ -72,7 +72,7 @@ The lookup reads the [Set Merge](glossary/glossary-lookup.md#set-merge) by Match
 | Set Merge | entry in force | holds | 1:N | Exactly one per (subject, condition, unit) key stated by any set |
 | class-alias key | record | reads | N:1 | Each class-alias key reads the record whose class signature states it; the record retains its declaration subject |
 | Psalm Vocabulary Mapping | bundled Document Set | translates | 1:2 | The taint set and the taint rules set |
-| Canonical Vocabulary | Fact | names | 1:N | Every vulnerability type and source kind a Fact carries |
+| accumulated Vocabulary | Fact | names | 1:N | Every Vulnerability type and Source kind on a Fact belongs to the accumulated Vocabulary, including consumer additions |
 | record | Matching Subject | identifies | 1:1 | Identity follows the subject kind |
 | record | PHP extension | belongs to | N:0..1 | From the effective Signature’s document when its mount derives extensions |
 | record | Fact | owns | 1:0..N | Each Fact carries its owner’s Matching Subject |
@@ -114,8 +114,7 @@ Two entries stating the same (subject, condition, unit) key:
   declares a signature is a load failure.
 - The Canonical Vocabulary is mounted before the mapped sets and before
   any consumer Document Set; every mapping target is one of its names.
-- No psalm name survives the merge: every kind of the two psalm-named sets
-  is mapped or discarded, and a discarded-only element is dropped.
+- The Vocabulary Mapping translates each name in both psalm-named sets to a canonical target or explicitly discards it. A target can retain the spelling, as for `ssrf`. A sanitizer with no remaining Vulnerability type survives only if its check states a type or character bound.
 - The default bundled prefix has five Document Sets, once each, in the stated order; selected Library Sets and consumer Document Sets follow it. Each selected Library Set receives generated-set validation.
 - The entry in force is replaced whole per key, never combined with the
   one it replaces; a later set that omits a unit leaves the earlier entry in

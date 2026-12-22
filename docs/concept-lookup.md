@@ -40,7 +40,7 @@ Bundled Document Sets + selected Library Sets + consumer Document Sets
 
 - **Name:** [Canonical Vocabulary](glossary/glossary-lookup.md#canonical-vocabulary).
 - **Role:** Consumers read every taint assertion under one set of names.
-- **Scope:** The vulnerability and input-kind names listed in the lookup model.
+- **Scope:** The Vulnerability type and Source kind names in the [lookup model](model-lookup.md#entities).
 - **Relationships:** Vocabulary Mapping translates upstream names before Facts reach callers.
 
 - **Name:** [Set Merge](glossary/glossary-lookup.md#set-merge).
@@ -61,16 +61,14 @@ Bundled Document Sets + selected Library Sets + consumer Document Sets
 - **With the Document Sets:** Without a Vocabulary Mapping, the [generated taint set](design-taint.md#validation-rules) supplies its own Vocabulary and the [manual taint set](design-taint-rules.md#validation-rules) requires the generated Vocabulary as context. [Bundled loading](design.md#mount-order-private-bundledmounts-of-phpstubskt) translates both sets against the Canonical Vocabulary.
 - **With consumers:** a lookup takes a PHP spelling and answers a record
   or nothing; a name that is not a PHP identifier spelling is an argument
-  error. Every Fact is returned with its condition; the consumer matches
-  the condition against the call's arguments with the format library's one
-  matching operation and applies its own rule to an undecidable outcome.
+  error. The caller evaluates each non-null Condition against the available arguments and decides how to use the Fact when the result is undecidable.
 - **With consumer sets:** a consumer that ships its own document set
   obtains a second lookup over the bundled sets plus its own, mounted
   after them, from a directory or classpath root. The set follows the
   document-set convention and names only the Canonical Vocabulary or its
   own additions; without a provenance document it ranks as manual.
 
-**Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the owning [procedure and software mapping](spec-merge.md) specifies this concern’s processing.
+**Internal Processing Flow:** [Set Merge](spec-merge.md) combines the mounted Document Sets.
 
 ## 4. Scenarios
 

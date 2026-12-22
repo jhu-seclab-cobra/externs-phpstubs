@@ -12,10 +12,7 @@ document set in the same format and the same names, so that the psalm
 mapping serves both at the merge.
 
 **System Role**
-The taint rules document set is the third shipped artifact of this library: a
-classpath root laid out by the commons-phpmodels document-set convention,
-written by hand, kept in psalm's names, and merged after the taint set
-under the same mapping into this library's `BuiltinRecord`s.
+The manual taint Document Set follows the generated taint Document Set in [mount order](design.md#mount-order-private-bundledmounts-of-phpstubskt). Both use the same Vocabulary Mapping.
 
 **Data Flow**
 - **Inputs:** the Argus sink lists, the psalm kind names, and the list
@@ -42,7 +39,9 @@ Argus sink lists ──review──┐
 psalm kind names ──────────┼──► taint-rules/
 builtin name list ─────────┘    ├── index.txt
                                 ├── vocabulary.yaml   (+ xpath, scheme, redirect; + external, path)
-                                ├── policy.yaml       (input → xpath, scheme, redirect; external → every kind; path → every kind but scheme)
+                                ├── policy.yaml       (input adds xpath, scheme and redirect)
+                                │                     (external enables the extended input group)
+                                │                     (path enables that group except scheme)
                                 ├── sinks.yaml
                                 ├── sanitizers.yaml
                                 └── sources.yaml
@@ -75,7 +74,7 @@ merge: both taint sets → shared Vocabulary Mapping → Canonical Vocabulary
   sanitizers cover `scheme` and `redirect`; the HTML escapes do not.
   [Set Merge](spec-merge.md#edge-cases) determines which entry takes precedence.
 
-**Internal Processing Flow:** Upstream data becomes Document Sets, which the lookup loads for callers; the owning [procedure and software mapping](design-taint-rules.md) specifies this concern’s processing.
+**Internal Processing Flow:** [Manual taint declarations](design-taint-rules.md) supplement the generated assertions.
 
 ## 4. Scenarios
 

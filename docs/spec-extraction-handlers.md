@@ -79,9 +79,7 @@ kinds and string dispatch. Unknown source coverage remains unestablished.
    comparison may request IS_ARRAY or IS_RESOURCE. Deferred constant-expression
    logical not can request ZEND_BOOL_NOT through the unary-operation API.
 8. Validate and emit complete immutable class signatures through the existing
-   placement and field-preserving writer. Replace classifier, parent,
-   interfaces, isFinal and handlers from source; preserve every unowned
-   field and unrelated byte. Recompute owned facts instead of retaining stale
+   placement and field-preserving writer. Replace `classifier`, `parent`, `interfaces`, `name`, `aliases`, `isFinal` and `handlers` from source. Preserve every unowned field and unrelated byte. Recompute owned facts instead of retaining stale
    generated facts. The entire signature stays one Override Unit. Account
    for every source selection/write and unestablished subject/table/request.
 

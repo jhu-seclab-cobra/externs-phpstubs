@@ -117,8 +117,7 @@ members only.
 
 ### Fact (sealed interface) and its seven data classes
 
-**Responsibility:** One element of one assertion unit of an entry in force, with the record
-it belongs to and the condition it holds under. A consumer matches
+**Responsibility:** Expose the [Fact](glossary/glossary-lookup.md#fact) through typed fields. A consumer matches
 `condition` against its own call arguments through `ArgPattern.matches` and
 applies its own rule to an undecidable outcome; the library ranks nothing.
 
@@ -129,7 +128,7 @@ for an unconditional entry).
 |------|------------|------|
 | `SinkFact` | `port: Port.Sink`, `vulnType: VulnTypeId` | one `SinkDecl` |
 | `SourceFact` | `sourceKinds: Set<SourceKindId>`, `at: Port.Argument?`, `keys: List<KeyPattern>?` | one `SourceDecl` |
-| `SanitizerFact` | `vulnTypes: Set<VulnTypeId>`, `check: ArgumentCheck?` | one `SanitizerDecl` |
+| `SanitizerFact` | `vulnTypes: Set<VulnTypeId>`, `check: ArgumentCheck?`, `contexts: Set<OutputContext>? = null` | one `SanitizerDecl` |
 | `FlowFact` | `from: Port.Input`, `to: Port`, `unchanged: Boolean` | one `Propagation` |
 | `CharactersFact` | `bound: CharacterBound` | the `characters` section, whole: the bytes the result may hold; the bound keeps its at-least-one-field invariant |
 | `ReturnsFact` | `kind: ReturnKind`, `callbacks: List<CallbackInvocation>`, `effects: List<Nothing>?` | the return classification, invocation declarations and effects assertion of the winning value unit; `effects` is the empty list only when that unit's entry states `effects: []` and its set's `provenance.yaml` states Verification `manual`, and null otherwise, including for a set without `provenance.yaml` |
@@ -171,10 +170,7 @@ already rejects a signature subtype that does not match the subject kind.
   record all the same, so no fact is dropped by the merge.
 - A vulnerability type or source kind a fact carries is declared in `vocabulary`; the
   format library verified it when the set decoded.
-- `functions.size` equals the number of distinct function subjects over
-  every mounted set, and `classes.size` counts declaration subjects, not
-  the alias keys of the class map ([merge design](design-merge.md#setmerge-internal-class));
-  a subject appears in exactly one kind map.
+- Each declaration subject appears in one kind map. `functions.size` counts distinct function subjects across mounts and `classes.size` counts class declarations once regardless of [alias keys](design-merge.md#setmerge-internal-class). The `dynamic_invocation` operation appears only in `SetMerge.records`.
 - Two `PhpStubs` built from equal mount lists hold equal records.
 - No public type of this file holds a psalm name, a set root, or a
   precedence.
@@ -189,8 +185,7 @@ Lookup and construction errors are specified by [the resource design](design.md#
 import edu.jhu.cobra.externs.phpstubs.PhpStubs
 import edu.jhu.cobra.externs.phpstubs.callableSignature
 
-val lookup = PhpStubs.withLibraries("laravel/framework")
-val record = lookup.method("Illuminate\\Database\\Query\\Builder::whereRaw")
+val record = PhpStubs.function("strlen")
 println(record?.callableSignature)
-println(record?.sinkFacts)
+println(record?.flows)
 ```

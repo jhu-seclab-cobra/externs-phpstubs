@@ -119,15 +119,13 @@ The machine bounds its working states without dropping an outcome. States
 
 ## Function Specifications
 
-- `read_handler_tables(program, declarations)` — reads the shared C program and class declarations, returns the per-class effective table data under [the extraction specification](spec-extraction-handlers.md), and propagates `ExtractionFailure` for mandatory unread source.
+- `read_handler_tables(program, declarations)` reads the shared C program and class declarations under the [extraction specification](spec-extraction-handlers.md). It returns `(tables, report)`. The map `tables` associates each folded class name with a list of effective tables, and `report` is a `Report`. Unreadable mandatory source raises `ExtractionFailure`.
 - `Entry.with_signature(block, owned_fields)` — takes a complete rendered Signature block and owned field names, returns rewritten entry text, and enforces [field ownership](#exception--error-types). It replaces only the explicitly
   owned keys and inserts a missing signature; preserves every unowned field
   and every other entry byte, including comments, nested values and EOF.
   Signature-level comments and blank lines between fields are unowned spans;
   replacing or removing an owned field retains those spans in place.
-  The hierarchy producer owns classifier, parent, interfaces, isFinal and
-  handlers for registered source declarations; stub-only declarations retain
-  hierarchy treatment but establish no registered finality or handler table.
+  The hierarchy producer owns `classifier`, `parent`, `interfaces`, `name`, `aliases`, `isFinal` and `handlers`. Stub-only declarations supply hierarchy information but establish no registered finality or handler table.
 - Hierarchy regeneration recomputes owned generated facts from source; an
   old generated handler value is not evidence for preserving it unchanged.
   Source-external entries keep their existing fields and bytes.
