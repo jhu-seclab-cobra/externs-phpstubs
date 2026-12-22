@@ -35,14 +35,14 @@ println(record?.sinkFacts)
 | `classConstant(spelling: String)` | `BuiltinRecord<ClassConstantSubject>?` | `Owner::NAME` |
 | `classConstant(owner: String, name: String)` | `BuiltinRecord<ClassConstantSubject>?` | Owner and member separately |
 | `property(spelling: String)` | `BuiltinRecord<PropertySubject>?` | `Owner::$name` |
-| `property(owner: String, name: String)` | `BuiltinRecord<PropertySubject>?` | Owner and member separately |
+| `property(owner: String, name: String)` | `BuiltinRecord<PropertySubject>?` | Pass the owner separately and the member name without `$` |
 | `variable(name: String)` | `BuiltinRecord<VariableSubject>?` | `$name` |
 | `record(subject: ModelSubject)` | `BuiltinRecord<ModelSubject>?` | Declaration/operation subject; class-alias keys are not consulted |
 | `matchingFunctions(pattern: NamePattern)` | `Sequence<BuiltinRecord<FunctionSubject>>` | Canonical complete-name pattern |
 | `matchingClasses(pattern: NamePattern)` | `Sequence<BuiltinRecord<ClassSubject>>` | Canonical complete-name pattern, excluding alias keys |
 
 - Exact lookup returns null when absent and propagates the subject creator’s `IllegalArgumentException` on validation failure.
-- `NamePattern(parts: List<NamePattern.Part>)` accepts `Part.Literal(text: String)` and `Part.Gap`; callers supply PHP ASCII-folded literal text. The matcher compares characters: a caller that matches PHP bytes supplies one character per byte in each literal and in each name it passes to `matches`, and the trie matches the characters of each record name, which are its bytes because every bundled name is ASCII. Each gap accepts any string, including empty, independently.
+- `NamePattern(parts: List<NamePattern.Part>)` accepts `Part.Literal(text: String)` and `Part.Gap`; callers supply PHP ASCII-folded literal text. For PHP byte matching, supply one character per byte in each literal and in the name passed to `matches`, including for non-ASCII names. Each gap accepts any string, including empty, independently.
 - `NamePattern.matches(canonicalName: String): Boolean` accepts only the complete spelling, with one optional leading root separator.
 
 ### Enumeration and records
@@ -76,7 +76,7 @@ println(record?.sinkFacts)
 |------|-------------------|
 | `SinkFact` | `port: Port.Sink`, `vulnType: VulnTypeId` |
 | `SourceFact` | `sourceKinds: Set<SourceKindId>`, `at: Port.Argument?`, `keys: List<KeyPattern>?` |
-| `SanitizerFact` | `vulnTypes: Set<VulnTypeId>`, `check: ArgumentCheck?` |
+| `SanitizerFact` | `vulnTypes: Set<VulnTypeId>`, `check: ArgumentCheck?`, `contexts: Set<OutputContext>? = null`. For a result, null covers every Output context and a set limits neutralization to its members. |
 | `FlowFact` | `from: Port.Input`, `to: Port`, `unchanged: Boolean` (true: the call returns the value at `from` itself) |
 | `CharactersFact` | `bound: CharacterBound` |
 | `ReturnsFact` | `kind: ReturnKind`, `callbacks: List<CallbackInvocation>`, `effects: List<Nothing>?` (the empty list only when the winning entry states `effects: []` and its set's `provenance.yaml` states `manual`) |
@@ -105,5 +105,5 @@ println(record?.sinkFacts)
 - Declaration existence is `signature != null`; a Fact-only record does not prove a declaration exists.
 - Read `PHP_INT_MAX`, `PHP_INT_MIN` and `PHP_INT_SIZE` as 64-bit PHP constants. A null `typedSignature.value`, as for `PHP_OS` or `PHP_VERSION_ID`, leaves the value unknown.
 - `filter_var` has five conditional sanitizer Facts and no unconditional sanitizer Fact.
-- For one Matching Subject and Condition, select the whole [Value unit](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-models.md#value-unit) from one winning entry. Use its `returns`, `flows` and `characters` together with the `callbacks` and `effects` on its `ReturnsFact`. Missing fields never carry over from another entry.
+- For each Matching Subject and Condition, read the winning Value unit from its `ReturnsFact` (return classification, callbacks and effects), flows and character bound. Missing fields stay absent.
 - An empty `ThrowsFact.classes` asserts no throws within the format boundary; an absent ThrowsFact asserts nothing. The [indirect-call extraction gap](../design-extraction.md#open-gaps) remains uncorrected.
