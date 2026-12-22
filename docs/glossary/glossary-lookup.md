@@ -8,6 +8,7 @@ Builtin lookup: the vocabulary every shipped set is translated into, the merge o
 
 ### Canonical Vocabulary
 - **Definition:** This library's own Vocabulary of vulnerability types and source kinds, with the Policy over them, into which a Vocabulary Mapping this library ships translates every shipped Document Set that names them differently, so a consumer sees only these names.
+- **Example:** Psalm `sql` maps to `sqli` in the Canonical Vocabulary.
 - **Source:** `VulnType.kt` `VulnType`; `SourceKind.kt` `SourceKind`; `docs/concept-lookup.md` Core Concepts
 
 ### Set Merge
@@ -18,7 +19,7 @@ Builtin lookup: the vocabulary every shipped set is translated into, the merge o
 ## Facts
 
 ### Fact
-- **Definition:** One element of one assertion unit of an entry in force, carrying the Matching Subject it belongs to and the Condition it holds under: a source, sink, sanitizer, flow, returns, characters or throws assertion.
+- **Definition:** A Fact is a source, sink, sanitizer, flow, returns, characters or throws assertion from an effective Override Unit, with its Matching Subject and Condition.
 - **Example:** `mysqli::query` → the sink Fact at `argument(0)` with Vulnerability type `sqli`.
 - **Source:** `Fact.kt` `Fact`, `SourceFact`, `SinkFact`, `SanitizerFact`, `FlowFact`, `ReturnsFact`, `CharactersFact`, `ThrowsFact`
 
