@@ -26,6 +26,24 @@
 - subject: {function: ord}
   returns: num
   propagation: [{from: argument(0), to: return}]
+# PHP manual: matches is filled with the parts of subject the pattern matches, and a mark of the pattern is an element
+# too; the result tells whether pattern matches subject, or is false on failure.
+- subject: {function: preg_match}
+  returns: any
+  propagation:
+    - {from: argument(0), to: return}
+    - {from: argument(1), to: return}
+    - {from: argument(0), to: argument(2)}
+    - {from: argument(1), to: argument(2)}
+# PHP manual: matches is filled with the parts of subject the pattern matches, and a mark of the pattern is an element
+# too; the result is the number of matches, or false on failure.
+- subject: {function: preg_match_all}
+  returns: any
+  propagation:
+    - {from: argument(0), to: return}
+    - {from: argument(1), to: return}
+    - {from: argument(0), to: argument(2)}
+    - {from: argument(1), to: argument(2)}
 - subject: {function: sha1}
   returns: str
   propagation: [{from: argument(0), to: return}]

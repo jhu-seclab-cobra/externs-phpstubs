@@ -197,6 +197,12 @@ internal class ValueRulesSetTest {
             ValueUnit(ReturnKind.ANY, listOf(Propagation(from = Port.Argument(0), to = Port.Argument(1)))),
             unitOf("parse_str"),
         )
+        for (matcher in listOf("preg_match", "preg_match_all")) {
+            val inputs = listOf(Port.Argument(0), Port.Argument(1))
+            val outputs = listOf(Port.Return, Port.Argument(2))
+            val flows = outputs.flatMap { to -> inputs.map { Propagation(from = it, to = to) } }
+            assertEquals(ValueUnit(ReturnKind.ANY, flows), unitOf(matcher))
+        }
         assertEquals(
             ValueUnit(ReturnKind.STR, listOf(Propagation(from = Port.Receiver, to = Port.Return))),
             unconditional.getValue(MethodSubject("Exception", "getMessage")).body.valueUnit(),

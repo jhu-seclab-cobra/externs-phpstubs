@@ -39,4 +39,4 @@ The commands consume the hierarchy producer’s output. Verify emitted Signature
 
 ## Open Gaps
 
-- **Replacement counts.** The four [replacement counts](spec-extraction-signatures.md#steps) carry `writes: int` in the bundled Signatures. In `tools/extract_signatures.py`, `rewrite` replaces each matching Signature and `Parameter.render` emits no `writes` field. Which source should establish the output type during regeneration?
+- **Replacement counts.** The five [replacement counts](spec-extraction-signatures.md#steps) carry `writes: int` in the bundled Signatures. In `tools/extract_signatures.py`, `rewrite` replaces each matching Signature and `Parameter.render` emits no `writes` field. Which source should establish the output type during regeneration?

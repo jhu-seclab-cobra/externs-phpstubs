@@ -21,7 +21,13 @@ internal class ReplacementCountTest {
                 }
             }
         assertEquals(
-            listOf("preg_replace" to 4, "preg_replace_callback" to 4, "str_ireplace" to 3, "str_replace" to 3),
+            listOf(
+                "preg_filter" to 4,
+                "preg_replace" to 4,
+                "preg_replace_callback" to 4,
+                "str_ireplace" to 3,
+                "str_replace" to 3,
+            ),
             outputs.sortedBy { it.first },
         )
     }

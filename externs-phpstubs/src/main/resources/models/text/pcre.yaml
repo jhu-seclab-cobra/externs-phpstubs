@@ -19,6 +19,7 @@
       optional: true
       default: 'null'
       byRef: true
+      writes: int
     returnType: string|array|null
   propagation:
   - from: argument(0)
