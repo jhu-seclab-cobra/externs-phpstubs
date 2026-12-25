@@ -1,7 +1,18 @@
 # Hand-maintained value rules set: value units the generated set lacks or states wrongly.
-# Runtime I/O boundary (PHP manual: Info, Readline, Filter, Network, Error handling).
+# Runtime I/O boundary (PHP manual: Info, Readline, Filter, Network, Error handling, Sessions, Multibyte String, Apache).
 # An entry whose unit differs from the generated one carries the PHP manual reason above it.
+# A builtin that sets a value and gives back the earlier one declares no flow: the format names only the operands of the
+# same call.
 
+# PHP manual: the result is the value of the Apache variable; variable only selects it.
+- subject: {function: apache_getenv}
+  returns: any
+# PHP manual: the result is the note before the call; note_name only selects it.
+- subject: {function: apache_note}
+  returns: any
+# PHP manual: the result is the setting before the call.
+- subject: {function: assert_options}
+  returns: any
 - subject: {function: filter_input}
   returns: any
 - subject: {function: filter_var}
@@ -13,8 +24,47 @@
 # PHP manual: returns void; the header string is sent, never returned.
 - subject: {function: header}
   returns: any
+# PHP manual: alias of ini_set; the result is the setting before the call, or false.
+- subject: {function: ini_alter}
+  returns: any
+# PHP manual: the result is the value of the setting, or false; option only selects it.
+- subject: {function: ini_get}
+  returns: any
+# PHP manual: the result is the setting before the call, or false.
+- subject: {function: ini_set}
+  returns: any
+# PHP manual: the result is the options before the call.
+- subject: {function: mb_regex_set_options}
+  returns: str
 # PHP manual: the result is the line the user typed; prompt is only displayed.
 - subject: {function: readline}
   returns: str
+# PHP manual: the result is the setting before the call; var_name only selects it.
+- subject: {function: readline_info}
+  returns: any
+# PHP manual: the result is the name of the cache limiter before the call, or false.
+- subject: {function: session_cache_limiter}
+  returns: any
+# PHP manual: the result is the session ID before the call, or false.
+- subject: {function: session_id}
+  returns: any
+# PHP manual: the result is the name of the session module before the call, or false.
+- subject: {function: session_module_name}
+  returns: any
+# PHP manual: the result is the session name before the call, or false.
+- subject: {function: session_name}
+  returns: any
+# PHP manual: the result is the session data path before the call, or false.
+- subject: {function: session_save_path}
+  returns: any
+# PHP manual: the result is the error handler before the call.
+- subject: {function: set_error_handler}
+  returns: any
+# PHP manual: the result is the exception handler before the call.
+- subject: {function: set_exception_handler}
+  returns: any
+# PHP manual: the result is the include path before the call, or false.
+- subject: {function: set_include_path}
+  returns: any
 - subject: {function: trigger_error}
   returns: bool

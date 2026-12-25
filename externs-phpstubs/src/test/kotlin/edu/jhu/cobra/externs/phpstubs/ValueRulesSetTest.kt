@@ -17,6 +17,7 @@ import edu.jhu.cobra.commons.phpmodels.ReturnKind
 import edu.jhu.cobra.commons.phpmodels.ValueUnit
 import edu.jhu.cobra.commons.phpmodels.Verification
 import edu.jhu.cobra.commons.value.BoolVal
+import edu.jhu.cobra.commons.value.NullVal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -40,6 +41,10 @@ import kotlin.test.assertTrue
  *   the value rules set lets the assertion through, and that session_id, hex2bin, cli_get_process_title and
  *   gc_enabled carry none
  * - `mode-switching subjects carry a conditional entry and an unconditional one` — verifies print_r and var_export
+ * - `a builtin that returns an earlier setting declares no flow` — verifies the merged records of the setters and
+ *   readers of a process setting, and that `spl_autoload_extensions` keeps the flow of its argument
+ * - `strtok takes the subject from its first argument only beside a token` — verifies the branch without a token
+ *   declares no flow
  * - `representative units follow the PHP manual` — verifies typed results and flow sets
  * - `builtins that return an argument or the receiver declare the flow unchanged` — verifies the one unchanged flow of
  *   `strval`, `array_reduce`, the date object functions and methods and `DirectoryIterator::current`, and that the
@@ -69,8 +74,9 @@ import kotlin.test.assertTrue
  * - `callable-taking builtins declare the flows into and out of their callback` — verifies the callback flows of
  *   `array_map`, `array_filter`, `array_reduce`, `array_walk`, `usort`, `call_user_func`, `call_user_func_array`
  *   and `register_tick_function`, and that the flows around the callback are kept
- * - `preg_replace_callback rules return the callback result` — verifies the flow sets of `preg_replace_callback` and
- *   `preg_replace_callback_array`: the callback return flows into the result beside the subject flows
+ * - `preg_replace_callback rules return the callback result` — verifies the flow sets of `preg_replace_callback`,
+ *   `mb_ereg_replace_callback` and `preg_replace_callback_array`: the callback return flows into the result beside the
+ *   subject flows
  * - `every callback port names a callable parameter` — verifies each callback port of every merged function names
  *   a declared parameter whose type admits `callable`, or whose elements the unit declares as callables
  */
@@ -82,7 +88,8 @@ internal class ValueRulesSetTest {
             "array_diff_uassoc", "array_diff_ukey", "array_intersect_uassoc", "array_intersect_ukey",
             "array_udiff", "array_udiff_assoc", "array_uintersect", "array_uintersect_assoc",
             "array_udiff_uassoc", "array_uintersect_uassoc", "iterator_apply",
-            "preg_replace_callback", "preg_replace_callback_array")
+            "preg_replace_callback", "preg_replace_callback_array", "mb_ereg_replace_callback",
+            "swoole\\coroutine\\map")
         val methods = listOf("ArrayIterator::uasort", "ArrayIterator::uksort",
             "ArrayObject::uasort", "ArrayObject::uksort")
         val expected: Set<ModelSubject> = functions.map(::FunctionSubject).toSet() + methods.map(MethodSubject::parse)
@@ -180,6 +187,30 @@ internal class ValueRulesSetTest {
             assertEquals(ValueUnit(ReturnKind.STR, listOf(argumentToReturn(0))), conditional.body.valueUnit())
             assertNull(branches.single { it.condition == null }.body.propagation, name)
         }
+    }
+
+    // PHP 8.6.1: ini_set('user_agent', $value) returns the setting before the call, and ini_get('user_agent') then
+    // returns $value. No result holds an argument of its own call.
+    @Test
+    fun `a builtin that returns an earlier setting declares no flow`() {
+        val earlier = listOf("ini_get", "ini_set", "ini_alter", "set_include_path", "session_cache_limiter", "session_id",
+            "session_module_name", "session_name", "session_save_path", "assert_options", "mb_regex_set_options",
+            "readline_info", "apache_note", "apache_getenv", "set_error_handler", "set_exception_handler")
+        for (name in earlier) {
+            assertEquals(emptyList(), assertNotNull(PhpStubs.function(name), name).flows, name)
+        }
+        // PHP 8.6.1: spl_autoload_extensions('.inc') returns '.inc', the value of the call itself.
+        val extensions = assertNotNull(PhpStubs.function("spl_autoload_extensions"))
+        assertEquals(listOf(Port.Argument(0) to Port.Return), extensions.flows.map { it.from to it.to })
+    }
+
+    @Test
+    fun `strtok takes the subject from its first argument only beside a token`() {
+        val branches = rules.entries.filter { it.subject == FunctionSubject("strtok") }
+        val oneArgument = branches.single { it.condition != null }
+        assertEquals(ArgPattern(listOf(null, NullVal)), oneArgument.condition)
+        assertEquals(ValueUnit(ReturnKind.STR, emptyList()), oneArgument.body.valueUnit())
+        assertEquals(ValueUnit(ReturnKind.STR, listOf(argumentToReturn(0))), unitOf("strtok"))
     }
 
     @Test
@@ -489,10 +520,13 @@ internal class ValueRulesSetTest {
 
     @Test
     fun `preg_replace_callback rules return the callback result`() {
-        assertEquals(
-            listOf(argumentToReturn(1), argumentToReturn(2), Propagation(from = Port.CallbackReturn(1), to = Port.Return)),
-            unitOf("preg_replace_callback").propagation,
-        )
+        for (name in listOf("preg_replace_callback", "mb_ereg_replace_callback")) {
+            assertEquals(
+                listOf(argumentToReturn(1), argumentToReturn(2), Propagation(from = Port.CallbackReturn(1), to = Port.Return)),
+                unitOf(name).propagation,
+                name,
+            )
+        }
         assertEquals(
             listOf(argumentToReturn(1), Propagation(from = Port.CallbackReturn(0), to = Port.Return)),
             unitOf("preg_replace_callback_array").propagation,
