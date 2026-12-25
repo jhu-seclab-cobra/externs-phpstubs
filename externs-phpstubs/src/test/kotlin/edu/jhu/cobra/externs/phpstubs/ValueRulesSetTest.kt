@@ -41,8 +41,8 @@ import kotlin.test.assertTrue
  *   the value rules set lets the assertion through, and that session_id, hex2bin, cli_get_process_title and
  *   gc_enabled carry none
  * - `mode-switching subjects carry a conditional entry and an unconditional one` — verifies print_r and var_export
- * - `a builtin that returns an earlier setting declares no flow` — verifies the merged records of the setters and
- *   readers of a process setting, and that `spl_autoload_extensions` keeps the flow of its argument
+ * - `a builtin that returns the value stored before declares the flow of the stored argument` — verifies the merged
+ *   records of the setters of a process setting, and that an argument which only selects the setting passes nothing
  * - `strtok takes the subject from its first argument only beside a token` — verifies the branch without a token
  *   declares no flow
  * - `representative units follow the PHP manual` — verifies typed results and flow sets
@@ -189,19 +189,20 @@ internal class ValueRulesSetTest {
         }
     }
 
-    // PHP 8.6.1: ini_set('user_agent', $value) returns the setting before the call, and ini_get('user_agent') then
-    // returns $value. No result holds an argument of its own call.
+    // PHP 8.6.1: the second of two calls ini_set('user_agent', $value) returns $value, which the first one stored. No call
+    // returns the name of the setting.
     @Test
-    fun `a builtin that returns an earlier setting declares no flow`() {
-        val earlier = listOf("ini_get", "ini_set", "ini_alter", "set_include_path", "session_cache_limiter", "session_id",
-            "session_module_name", "session_name", "session_save_path", "assert_options", "mb_regex_set_options",
-            "readline_info", "apache_note", "apache_getenv", "set_error_handler", "set_exception_handler")
-        for (name in earlier) {
-            assertEquals(emptyList(), assertNotNull(PhpStubs.function(name), name).flows, name)
+    fun `a builtin that returns the value stored before declares the flow of the stored argument`() {
+        val storedFirst = listOf("mb_regex_set_options", "session_cache_limiter", "session_id", "session_module_name",
+            "session_name", "session_save_path", "set_error_handler", "set_exception_handler", "set_include_path")
+        val storedSecond = listOf("apache_note", "assert_options", "ini_alter", "ini_set", "readline_info")
+        val storeNothing = listOf("apache_getenv", "ini_get")
+        val expected = storedFirst.associateWith { listOf(Port.Argument(0) to Port.Return) } +
+            storedSecond.associateWith { listOf(Port.Argument(1) to Port.Return) } +
+            storeNothing.associateWith { emptyList() }
+        for ((name, flows) in expected) {
+            assertEquals(flows, assertNotNull(PhpStubs.function(name), name).flows.map { it.from to it.to }, name)
         }
-        // PHP 8.6.1: spl_autoload_extensions('.inc') returns '.inc', the value of the call itself.
-        val extensions = assertNotNull(PhpStubs.function("spl_autoload_extensions"))
-        assertEquals(listOf(Port.Argument(0) to Port.Return), extensions.flows.map { it.from to it.to })
     }
 
     @Test
