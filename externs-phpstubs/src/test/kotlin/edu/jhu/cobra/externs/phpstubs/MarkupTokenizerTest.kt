@@ -17,6 +17,11 @@ import kotlin.test.assertNull
  * - `a script start tag opens a script block that its end tag closes` — start tags with attributes, the `<` inside the
  *   block, and the end tags that return to element content
  * - `a tag that opens no script block keeps its context` — other tag names, an unfinished start tag and a comment
+ * - `a script start tag after a comment opener takes the end tag that follows it` — in a string literal, up to the
+ *   comment end, and the end tags that close the block without the comment opener or the start tag
+ * - `the text of a raw text element holds no tag but its own end tag` — each element, other end tags, longer names and
+ *   the text after the element
+ * - `an end tag ends after its quoted attribute values` — both quotes, an empty and an unquoted value
  * - `a quoted string literal reads as the attribute value in the same quotes` — both quotes, escapes and line ends
  * - `the end of a string literal returns to script code` — the closing quote and a line end without a backslash
  * - `a template literal and a comment are script code whose quotes open no string` — the three forms and their ends
@@ -82,6 +87,44 @@ internal class MarkupTokenizerTest {
         assertContext(OutputContext.ELEMENT, "<scripts>", "<noscript>", "</script>", "<p script>")
         assertNull(contextAfter("<!-- <script>"))
         assertNull(contextAfter("<script"))
+    }
+
+    @Test
+    fun `a script start tag after a comment opener takes the end tag that follows it`() {
+        val inner = "<script><!--\nw(\"<script src='a.js'></script>"
+        assertContext(OutputContext.ATTRIBUTE_DOUBLE, inner, "$inner</script")
+        assertContext(OutputContext.SCRIPT, "$inner\");\nvar u = ", "$inner\");\n//--></script")
+        assertContext(
+            OutputContext.ELEMENT,
+            "$inner\");\n//--></script>",
+            "$inner</script>",
+            "$inner\");\n//--><script></script>",
+            "<script><!--\nvar u = 1;</script>",
+            "<script><!--\nw(\"<scripts></script>",
+            "<script>w(\"<script></script>",
+            "<script>w(\"<!-<script></script>",
+        )
+    }
+
+    @Test
+    fun `the text of a raw text element holds no tag but its own end tag`() {
+        for (name in listOf("iframe", "noembed", "noframes", "noscript", "style", "textarea", "title", "xmp")) {
+            val inside = "<$name rows=\"2\">The <script> element <b title=\""
+            assertContext(OutputContext.ELEMENT, inside, "$inside</b>", "$inside</${name}s><b x=\"")
+            assertContext(null, "$inside</$name")
+            for (end in listOf("</$name>", "</${name.uppercase()} x>")) {
+                assertContext(OutputContext.ATTRIBUTE_DOUBLE, "$inside$end<b title=\"")
+                assertContext(OutputContext.SCRIPT, "$inside$end<script>")
+            }
+        }
+        assertContext(OutputContext.ELEMENT, "<title></textarea><b title=\"", "<p>The <b> element</p>")
+    }
+
+    @Test
+    fun `an end tag ends after its quoted attribute values`() {
+        assertContext(null, "</b title=\">", "</b title='>", "<title></title x=\"a>")
+        val ended = arrayOf("</b title=\">\">", "</b title='>'>", "</b title=>", "</b title=a\">", "</b/x>")
+        assertContext(OutputContext.ELEMENT, *ended)
     }
 
     @Test

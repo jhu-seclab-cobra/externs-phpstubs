@@ -47,17 +47,24 @@ format's byte transition function is provided.
 - `xss` names the output context of a value and has no target state. `text` is
   element content; the value states of each delimiter are a double-quoted, a
   single-quoted or an unquoted attribute value, where the state before an
-  attribute value counts as unquoted. A `<script>` start tag opens a script block,
-  which an end tag of the element closes from every state. Inside it, a string
-  literal in quotes is the context of the attribute value in the same quotes; a
-  backslash escapes the next character, and a line end without one closes the
-  literal. Code, template literals and comments are script code. A `/` that opens
-  no comment divides or opens a regular expression literal, so the rest of its
-  line names no context. Every other state names none.
+  attribute value counts as unquoted. The states follow the tokenizer of the HTML
+  Standard for a browser that runs scripts. The text of `iframe`, `noembed`,
+  `noframes`, `noscript`, `style`, `textarea`, `title` and `xmp` is element
+  content in which no tag opens before the end tag of the same element. A
+  `<script>` start tag opens a script block, which the next end tag of the
+  element closes, whatever the script code before it; after `<!--` in the block, a
+  `<script` start tag takes the end tag that follows it, until `-->`. The script
+  code is read by the Embedded language `javascript`: a string literal in quotes
+  is the context of the attribute value in the same quotes; a backslash escapes
+  the next character, and a line end without one closes the literal. Code,
+  template literals and comments are script code. A `/` that opens no comment
+  divides or opens a regular expression literal, so the rest of its line names no
+  context. Every other state names none.
 
-An escaped start tag inside a script comment, the style and other raw-text
-elements, a script element the browser does not run, and the code inside `${…}`
-of a template literal are outside both declarations.
+A script element the browser does not run, the code inside `${…}` of a template
+literal, a `<!--` that opens a line comment in script code, and the content of
+`<svg>` and `<math>`, whose elements hold tags whatever their name, are outside
+`xss`. `schemei` also reads the text of the elements above as markup.
 
 The sanitizer fact of `strip_tags` lists one context: `html` in element content
 only, since the result keeps quotes, `=` and white space. Three `filter_var`
