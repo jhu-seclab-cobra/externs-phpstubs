@@ -67,7 +67,7 @@ literal, a `<!--` that opens a line comment in script code, and the content of
 `xss`. `schemei` also reads the text of the elements above as markup.
 
 The sanitizer fact of `strip_tags` lists one context: `html` in element content
-only, since the result keeps quotes, `=` and white space. Three `filter_var`
+only, since the result keeps quotes, `=` and white space. Five `filter_var`
 facts, described below, list every context. The HTML encoders list none. Their safe contexts depend on `flags`, whose default is a
 constant expression the generated signature leaves without a value, so a flags
 condition cannot tell an omitted `flags` from `ENT_COMPAT`.
@@ -77,13 +77,18 @@ The conditional sink entries are `SimpleXMLElement::__construct`, `when: [_, _, 
 and `header`, `when: [{caselessPrefix: 'Location:'}]`, a [Caseless prefix](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/e20ddf87a9b93e4331d9764fe98cc854a757eb94/docs/glossary/glossary-models.md#caseless-prefix) condition.
 Digest sanitizers for `md5`, `sha1`, `hash` and `hash_hmac` require `binary` to be false,
 including its omitted default. Entries are sorted by subject spelling.
-Five `filter_var` rows restate the conditions and the `html` kind of the generated ones. The rows of
-`FILTER_VALIDATE_INT`, `FILTER_VALIDATE_BOOL` and `FILTER_VALIDATE_FLOAT` list every context for it,
-since the result is a number, a boolean, false or null. An `options` array can name a `default` that a
-failed validation returns unchanged. The other kinds of `intval` therefore stand in two further rows per
-filter, which require `options` to be 0, its omitted default, or `FILTER_NULL_ON_FAILURE`.
-`FILTER_SANITIZE_NUMBER_INT` and `FILTER_SANITIZE_NUMBER_FLOAT` add `eval` only: their result keeps
-digits and signs, and `--` starts a comment in a query.
+Five `filter_var` rows restate the conditions and the `html` kind of the generated ones and list every context
+for it: `FILTER_VALIDATE_INT`, `FILTER_VALIDATE_BOOL` and `FILTER_VALIDATE_FLOAT` return a number, a boolean,
+false or null, and `FILTER_SANITIZE_NUMBER_INT` and `FILTER_SANITIZE_NUMBER_FLOAT` keep digits and signs, so the
+rows of these two cover `scheme` as well. An `options` array can name a `default` that a failed validation returns
+unchanged, and `FILTER_REQUIRE_ARRAY` returns an array with the keys of the argument
+([gap](design-gaps.md)). The other kinds therefore stand in further rows, which require `options` to be 0, its
+omitted default, or a listed flag:
+
+- The three validations cover the kinds of `intval`, also with `FILTER_NULL_ON_FAILURE`.
+- The two number filters cover the same kinds but `sql`, since `--` starts a comment in a query.
+- `FILTER_SANITIZE_NUMBER_FLOAT` with a sum of the flags that keep `.`, `,` and `e` leaves out `callable`,
+  `include`, `ssrf`, `file` and `xpath` as well: its result can be `..`, an address of digits and dots, or a name.
 
 | Document | Subject kinds | Content |
 |----------|---------------|---------|

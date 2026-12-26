@@ -297,12 +297,17 @@ internal class TaintRulesSetTest {
                     put(listOf(filter, 0L), casts)
                     put(listOf(filter, FILTER_NULL_ON_FAILURE), casts)
                 }
-                for (filter in listOf(519L, 520L)) put(listOf(filter), setOf("html", "eval"))
+                for (filter in listOf(519L, 520L)) {
+                    put(listOf(filter), setOf("html", "scheme"))
+                    put(listOf(filter, 0L), casts - "sql")
+                }
+                val readAsName = setOf("callable", "include", "ssrf", "file", "xpath")
+                for (flags in 4096L..28672L step 4096L) put(listOf(520L, flags), casts - "sql" - readAsName)
             }
         assertEquals(expected, kinds)
         val everyContext = OutputContext.entries.toSet()
         val listing = rows.filterValues { row -> row.body.sanitizers!!.any { it.contexts == everyContext } }
-        assertEquals(listOf(listOf(257L), listOf(258L), listOf(259L)), listing.keys.map(::filterAndOptions))
+        assertEquals(listOf(257L, 258L, 259L, 519L, 520L).map { listOf(it) }, listing.keys.map(::filterAndOptions))
         for (entry in taint.entries.filter { it.subject == filterVar && it.body.sanitizers != null }) {
             assertTrue(sanitizersOf(rows.getValue(entry.condition)).containsAll(sanitizersOf(entry)), "${entry.condition}")
         }

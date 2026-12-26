@@ -11,13 +11,16 @@
 # include and file out.
 # A `Location` target names another host only through a `//` or `scheme:` start; an alphabet without `/` or `:`, and
 # URL encoding, which encodes both, cover redirect. The base64 alphabet holds `/`, so base64_encode leaves redirect out.
-# filter_var restates psalm's five html rows and adds to them. FILTER_VALIDATE_INT (257), _BOOL (258) and _FLOAT (259)
-# return a number, a boolean, false or null, so their html row lists every output context. An `options` array can hold a
-# `default` that a failed validation returns unchanged, so the kinds of the casts need an omitted `options`, 0 or
-# FILTER_NULL_ON_FAILURE (134217728).
-# FILTER_SANITIZE_NUMBER_INT (519) and _FLOAT (520) keep digits, signs and, by flag, `.`, `,`, `e` and `E`: they form no
-# call and no string in PHP or script code, but `--` starts a comment in a query, so sql stays out. They return a
-# `default` for no string and no array.
+# filter_var restates psalm's five html rows and adds to them. Each html row lists every output context, since the result
+# of FILTER_VALIDATE_INT (257), _BOOL (258) and _FLOAT (259) is a number, a boolean, false or null, and
+# FILTER_SANITIZE_NUMBER_INT (519) and _FLOAT (520) keep digits, signs and, by flag, `.`, `,`, `e` and `E`. These hold no
+# `:`, so the two number filters cover scheme there too.
+# An `options` array can hold a `default` that a failed validation returns unchanged, and FILTER_REQUIRE_ARRAY and
+# FILTER_FORCE_ARRAY return an array with the keys of the argument. So the other kinds need an `options` that is omitted,
+# 0, for the validations FILTER_NULL_ON_FAILURE (134217728), and for _FLOAT (520) a sum of FILTER_FLAG_ALLOW_FRACTION
+# (4096), _THOUSAND (8192) and _SCIENTIFIC (16384).
+# The two number filters leave sql out, since `--` starts a comment in a query. With a flag, 520 can return `..`, an
+# address of digits and dots, and the name `e`, so callable, include, ssrf, file and xpath stay out too.
 # strip_tags removes tags and keeps quotes, `=` and white space, so its result covers html only in element content:
 # inside an attribute value it can close the value and add an attribute.
 - subject:
@@ -127,12 +130,61 @@
     function: filter_var
   when: [_, 519]
   sanitizers:
-    - vulnTypes: [html, eval]
+    - vulnTypes: [html]
+      contexts: [element, attribute-double, attribute-single, attribute-unquoted, script]
+    - vulnTypes: [scheme]
+- subject:
+    function: filter_var
+  when: [_, 519, 0]
+  sanitizers:
+    - vulnTypes: [html, has_quotes, shell, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
 - subject:
     function: filter_var
   when: [_, 520]
   sanitizers:
-    - vulnTypes: [html, eval]
+    - vulnTypes: [html]
+      contexts: [element, attribute-double, attribute-single, attribute-unquoted, script]
+    - vulnTypes: [scheme]
+- subject:
+    function: filter_var
+  when: [_, 520, 0]
+  sanitizers:
+    - vulnTypes: [html, has_quotes, shell, callable, eval, unserialize, include, ssrf, ldap, file, header, cookie, xpath, scheme, redirect]
+- subject:
+    function: filter_var
+  when: [_, 520, 4096]
+  sanitizers:
+    - vulnTypes: [html, has_quotes, shell, eval, unserialize, ldap, header, cookie, scheme, redirect]
+- subject:
+    function: filter_var
+  when: [_, 520, 8192]
+  sanitizers:
+    - vulnTypes: [html, has_quotes, shell, eval, unserialize, ldap, header, cookie, scheme, redirect]
+- subject:
+    function: filter_var
+  when: [_, 520, 12288]
+  sanitizers:
+    - vulnTypes: [html, has_quotes, shell, eval, unserialize, ldap, header, cookie, scheme, redirect]
+- subject:
+    function: filter_var
+  when: [_, 520, 16384]
+  sanitizers:
+    - vulnTypes: [html, has_quotes, shell, eval, unserialize, ldap, header, cookie, scheme, redirect]
+- subject:
+    function: filter_var
+  when: [_, 520, 20480]
+  sanitizers:
+    - vulnTypes: [html, has_quotes, shell, eval, unserialize, ldap, header, cookie, scheme, redirect]
+- subject:
+    function: filter_var
+  when: [_, 520, 24576]
+  sanitizers:
+    - vulnTypes: [html, has_quotes, shell, eval, unserialize, ldap, header, cookie, scheme, redirect]
+- subject:
+    function: filter_var
+  when: [_, 520, 28672]
+  sanitizers:
+    - vulnTypes: [html, has_quotes, shell, eval, unserialize, ldap, header, cookie, scheme, redirect]
 - subject:
     function: floatval
   sanitizers:

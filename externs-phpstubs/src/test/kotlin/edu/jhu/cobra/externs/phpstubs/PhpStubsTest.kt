@@ -77,13 +77,18 @@ internal class PhpStubsTest {
         assertEquals(VulnTypeId("cmdi"), assertNotNull(PhpStubs.function("exec")).sinkFacts.single().vulnType)
         assertEquals(VulnTypeId("sqli"), assertNotNull(PhpStubs.method("mysqli::query")).sinkFacts.single().vulnType)
         val filterVar = assertNotNull(PhpStubs.function("filter_var"))
-        val types = filterVar.sanitizerFacts.associate { it.condition?.expected to it.vulnTypes }
-        assertEquals(11, types.size)
+        val types =
+            filterVar.sanitizerFacts
+                .groupBy({ it.condition?.expected }, { it.vulnTypes })
+                .mapValues { (_, ofCondition) -> ofCondition.flatten().toSet() }
+        assertEquals(20, types.size)
         assertFalse(null in types)
-        assertEquals(setOf(VulnTypeId("xss"), VulnTypeId("codei")), types[listOf(null, IntVal(519))])
+        assertEquals(setOf(VulnTypeId("xss"), VulnTypeId("schemei")), types[listOf(null, IntVal(519))])
         assertEquals(setOf(VulnTypeId("xss")), types[listOf(null, IntVal(257))])
         val scalarOptions = assertNotNull(types[listOf(null, IntVal(257), IntVal(0))])
         assertTrue(scalarOptions.containsAll(setOf(VulnTypeId("xss"), VulnTypeId("codei"), VulnTypeId("sqli"))))
+        val digitsAndSigns = assertNotNull(types[listOf(null, IntVal(519), IntVal(0))])
+        assertEquals(scalarOptions - VulnTypeId("sqli"), digitsAndSigns)
     }
 
     @Test
