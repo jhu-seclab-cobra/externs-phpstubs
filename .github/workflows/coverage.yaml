@@ -2,30 +2,65 @@ name: Code Coverage
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   coverage:
     runs-on: ubuntu-latest
+    env:
+      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
-      - name: Set up JDK
-        uses: actions/setup-java@v3
+      # The catalog versions of commons-phpmodels and commons-value lack CallbackInvocation and StrVal.toByteArray.
+      - uses: actions/checkout@v7
         with:
-          distribution: 'temurin'
-          java-version: 17
+          repository: jhu-seclab-cobra/commons-phpmodels
+          ref: bec569385cef0b138b95b55675046a01aad2e92e
+          path: .ci/commons-phpmodels
+      - uses: actions/checkout@v7
+        with:
+          repository: jhu-seclab-cobra/commons-value
+          ref: 176df6c8d0a741e7e9f7b6aa7d1160c9dcd4390c
+          path: .ci/commons-value
 
-      - name: Grant permission
-        run: chmod +x ./gradlew
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
 
-      - name: Generate coverage report
-        run: ./gradlew :jhu-seclab-cobra-externs-phpstubs:test :jhu-seclab-cobra-externs-phpstubs:koverXmlReport
+      - name: Use the checked-out libraries in this Gradle build
+        run: |
+          cat > .ci/coverage.init.gradle.kts <<'EOF'
+          settingsEvaluated {
+              if (gradle.parent != null) return@settingsEvaluated
+              includeBuild(".ci/commons-phpmodels") {
+                  dependencySubstitution {
+                      substitute(module("com.github.jhu-seclab-cobra:commons-phpmodels"))
+                          .using(project(":jhu-seclab-cobra-commons-phpmodels"))
+                  }
+              }
+              includeBuild(".ci/commons-value") {
+                  dependencySubstitution {
+                      substitute(module("com.github.jhu-seclab-cobra:commons-value"))
+                          .using(project(":jhu-seclab-cobra-commons-value"))
+                  }
+              }
+          }
+          EOF
 
-      - name: Upload to Codecov
-        uses: codecov/codecov-action@v3
+      - name: Run tests and generate coverage reports
+        run: ./gradlew --init-script .ci/coverage.init.gradle.kts test koverXmlReport
+
+      - name: Upload coverage to Codecov
+        if: env.HAS_CODECOV_TOKEN == 'true'
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./externs-phpstubs/build/reports/kover/report.xml
+          files: externs-phpstubs/build/reports/kover/report.xml
+          disable_search: true
