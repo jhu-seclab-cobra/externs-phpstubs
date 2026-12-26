@@ -50,7 +50,7 @@ internal class SchemeDataTest {
         for (name in listOf("urlencode", "rawurlencode", "curl_escape", "intval", "floatval")) {
             assertTrue(coveredBy(name).any { scheme in it }, name)
         }
-        for (name in listOf("htmlspecialchars", "htmlentities", "strip_tags", "filter_var", "addslashes", "basename")) {
+        for (name in listOf("htmlspecialchars", "htmlentities", "strip_tags", "addslashes", "basename")) {
             assertTrue(coveredBy(name).none { scheme in it }, name)
         }
         assertTrue(coveredBy("urlencode").any { VulnType.XSS.id in it && scheme in it })

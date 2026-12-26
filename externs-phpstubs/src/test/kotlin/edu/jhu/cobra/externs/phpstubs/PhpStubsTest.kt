@@ -5,12 +5,14 @@ import edu.jhu.cobra.commons.phpmodels.CharacterClass
 import edu.jhu.cobra.commons.phpmodels.Port
 import edu.jhu.cobra.commons.phpmodels.ReturnKind
 import edu.jhu.cobra.commons.phpmodels.VulnTypeId
+import edu.jhu.cobra.commons.value.IntVal
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -75,8 +77,13 @@ internal class PhpStubsTest {
         assertEquals(VulnTypeId("cmdi"), assertNotNull(PhpStubs.function("exec")).sinkFacts.single().vulnType)
         assertEquals(VulnTypeId("sqli"), assertNotNull(PhpStubs.method("mysqli::query")).sinkFacts.single().vulnType)
         val filterVar = assertNotNull(PhpStubs.function("filter_var"))
-        assertEquals(5, filterVar.sanitizerFacts.size)
-        assertTrue(filterVar.sanitizerFacts.all { it.condition != null && it.vulnTypes == setOf(VulnTypeId("xss")) })
+        val types = filterVar.sanitizerFacts.associate { it.condition?.expected to it.vulnTypes }
+        assertEquals(11, types.size)
+        assertFalse(null in types)
+        assertEquals(setOf(VulnTypeId("xss"), VulnTypeId("codei")), types[listOf(null, IntVal(519))])
+        assertEquals(setOf(VulnTypeId("xss")), types[listOf(null, IntVal(257))])
+        val scalarOptions = assertNotNull(types[listOf(null, IntVal(257), IntVal(0))])
+        assertTrue(scalarOptions.containsAll(setOf(VulnTypeId("xss"), VulnTypeId("codei"), VulnTypeId("sqli"))))
     }
 
     @Test

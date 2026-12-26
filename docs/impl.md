@@ -66,7 +66,7 @@
 
 - [Generated taint](design-taint.md) supplies Psalm’s kinds and input Policy.
 - [Manual taint](design-taint-rules.md) supplies additional names and assertions.
-- [Conditional Facts](concept-lookup.md#4-scenarios) describe the five `filter_var` cases.
+- [Conditional Facts](concept-lookup.md#4-scenarios) describe the `filter_var` cases.
 - [Receiver-triggered deserialization](concept-taint-rules.md#rationale-and-rejected-alternatives) falls outside argument-port sink data.
 - Manual declarations cover `hebrevc`, `convert_cyr_string`, `money_format`, `each`, `mysql_query` and `create_function`.
 - `create_function` omits propagation because the format cannot express an empty propagation set.

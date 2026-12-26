@@ -16,8 +16,9 @@ The lookup reads the [Set Merge](glossary/glossary-lookup.md#set-merge) by Match
   `headeri`, `ssrf`, `pathtrav`, `fileinc`, `deser`, `callablei`, `ldapi`,
   `xpathi`, `schemei`, `openredirect`, `nosqli`, `templatei`) and three Source kind names (`user-input`, `external-input`, `server-path`).
   The first two enable every Vulnerability type; `server-path` enables every type
-  except `schemei`. Only `schemei` declares a Tokenizer language; its
-  transitions recognize the leading position of a URL attribute value in HTML. A hand-written
+  except `schemei`. Two of them declare a Tokenizer language: the transitions of
+  `schemei` recognize the leading position of a URL attribute value in HTML, and
+  those of `xss` the output context of a value in an HTML document. A hand-written
   set of this library, mounted before any set that names a vulnerability
   type or source kind.
   Existence condition: declared in the vocabulary document; adding a name

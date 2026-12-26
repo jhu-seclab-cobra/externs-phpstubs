@@ -100,7 +100,7 @@ println(record?.sinkFacts)
 |------|-------------------|
 | `SinkFact` | `port: Port.Sink`, `vulnType: VulnTypeId` |
 | `SourceFact` | `sourceKinds: Set<SourceKindId>`, `at: Port.Argument?`, `keys: List<KeyPattern>?` |
-| `SanitizerFact` | `vulnTypes: Set<VulnTypeId>`, `check: ArgumentCheck?`, `contexts: Set<OutputContext>? = null`. For a result, null covers every Output context and a set limits neutralization to its members. |
+| `SanitizerFact` | `vulnTypes: Set<VulnTypeId>`, `check: ArgumentCheck?`, `contexts: Set<OutputContext>? = null`. For a result, a set limits neutralization to its members and null names no Output context. |
 | `FlowFact` | `from: Port.Input`, `to: Port`, `unchanged: Boolean` (true: the call returns the value at `from` itself) |
 | `CharactersFact` | `bound: CharacterBound` |
 | `ReturnsFact` | `kind: ReturnKind`, `callbacks: List<CallbackInvocation>`, `effects: List<Nothing>?` (the empty list only when the winning entry states `effects: []` and its set's `provenance.yaml` states `manual`) |
@@ -128,6 +128,6 @@ println(record?.sinkFacts)
 - Functions, classes and methods fold ASCII case. Global constants retain case except root `TRUE`, `FALSE`, `NULL`, whose case variants identify the same Matching Subject.
 - Declaration existence is `signature != null`; a Fact-only record does not prove a declaration exists.
 - Read `PHP_INT_MAX`, `PHP_INT_MIN` and `PHP_INT_SIZE` as 64-bit PHP constants. A null `typedSignature.value`, as for `PHP_OS` or `PHP_VERSION_ID`, leaves the value unknown.
-- `filter_var` has five conditional sanitizer Facts and no unconditional sanitizer Fact.
+- `filter_var` has conditional sanitizer Facts for five filters and no unconditional sanitizer Fact.
 - For each Matching Subject and Condition, read the winning Value unit from its `ReturnsFact` (return classification, callbacks and effects), flows and character bound. Missing fields stay absent.
 - An empty `ThrowsFact.classes` asserts no throws within the format boundary; an absent ThrowsFact asserts nothing. The [indirect-call extraction gap](../design-extraction.md#open-gaps) remains uncorrected.

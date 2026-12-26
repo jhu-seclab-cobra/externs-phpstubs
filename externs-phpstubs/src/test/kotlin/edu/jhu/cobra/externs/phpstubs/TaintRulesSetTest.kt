@@ -47,6 +47,9 @@ import kotlin.test.assertTrue
  * - `checks state type predicates and character checks` — verifies the type set, the class, and the covered kinds of representative checks
  * - `strip_tags covers its result only in element content` — verifies the merged record's one fact lists the element
  *   context, and an HTML encoder lists none
+ * - `filter_var covers the kinds its numeric results cannot carry` — verifies the kinds per filter and `options`, that
+ *   `html` of a validating filter lists every output context, that the rows restate psalm's kinds, that the character
+ *   filters leave out `sql`, and that an omitted `options` is 0
  * - `a digest covers its result only in hex form` — verifies each digest's sanitizer facts require `binary` false, its declared default
  * - `sanitizers and sources name the added escapes and source kinds` — verifies representative entries
  * - `a constructor that fetches or reads at construction is a sink`
@@ -282,6 +285,32 @@ internal class TaintRulesSetTest {
     }
 
     @Test
+    fun `filter_var covers the kinds its numeric results cannot carry`() {
+        val filterVar = FunctionSubject("filter_var")
+        val casts = sanitizersOf(FunctionSubject("intval"))
+        val rows = rules.entries.filter { it.subject == filterVar }.associateBy { it.condition }
+        val kinds = rows.entries.associate { (condition, row) -> filterAndOptions(condition) to sanitizersOf(row) }
+        val expected =
+            buildMap {
+                for (filter in listOf(257L, 258L, 259L)) {
+                    put(listOf(filter), setOf("html"))
+                    put(listOf(filter, 0L), casts)
+                    put(listOf(filter, FILTER_NULL_ON_FAILURE), casts)
+                }
+                for (filter in listOf(519L, 520L)) put(listOf(filter), setOf("html", "eval"))
+            }
+        assertEquals(expected, kinds)
+        val everyContext = OutputContext.entries.toSet()
+        val listing = rows.filterValues { row -> row.body.sanitizers!!.any { it.contexts == everyContext } }
+        assertEquals(listOf(listOf(257L), listOf(258L), listOf(259L)), listing.keys.map(::filterAndOptions))
+        for (entry in taint.entries.filter { it.subject == filterVar && it.body.sanitizers != null }) {
+            assertTrue(sanitizersOf(rows.getValue(entry.condition)).containsAll(sanitizersOf(entry)), "${entry.condition}")
+        }
+        val signature = assertNotNull(PhpStubs.record(filterVar)).signature as SignatureInfo.CallableSignature
+        assertEquals(IntVal(0), signature.params[2].defaultValue)
+    }
+
+    @Test
     fun `a digest covers its result only in hex form`() {
         val binaryPosition = mapOf("md5" to 1, "sha1" to 1, "hash" to 2, "hash_hmac" to 3)
         for ((function, position) in binaryPosition) {
@@ -375,10 +404,14 @@ internal class TaintRulesSetTest {
                 ?.check,
         )
 
-    private fun sanitizersOf(subject: ModelSubject): Set<String> =
-        unconditional
-            .getValue(subject)
-            .body.sanitizers!!
+    // The integers a `filter_var` condition requires at `filter` and, when it reads it, at `options`.
+    private fun filterAndOptions(condition: ArgPattern?): List<Long> =
+        assertNotNull(condition).expected.drop(1).map { (it as IntVal).core }
+
+    private fun sanitizersOf(subject: ModelSubject): Set<String> = sanitizersOf(unconditional.getValue(subject))
+
+    private fun sanitizersOf(entry: ModelEntry): Set<String> =
+        entry.body.sanitizers!!
             .flatMap { decl -> decl.vulnTypes.map { it.id } }
             .toSet()
 
@@ -388,4 +421,8 @@ internal class TaintRulesSetTest {
             .body.sources!!
             .flatMap { decl -> decl.sourceKinds.map { it.id } }
             .toSet()
+
+    private companion object {
+        const val FILTER_NULL_ON_FAILURE = 134217728L
+    }
 }

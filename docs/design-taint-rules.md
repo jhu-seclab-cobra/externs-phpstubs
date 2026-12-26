@@ -35,20 +35,33 @@ taint-rules/
 └── sources.yaml       # `input` for request data psalm does not taint, `$_SERVER` split by key into `path` and `input`; `external` for environment functions and stored data
 ```
 
-The canonical `schemei` declaration owns the HTML Tokenizer language. Its six
-target states cover the leading URL position before a bare value or inside either
-quote form, including an unfinished ASCII scheme name. The recognized attributes
-are `href`, `src`, `action`, `formaction` and `xlink:href`. Only the format's byte
-transition function is provided. Nested script, style and raw-text languages are
-outside this declaration. The declaration also maps states to output contexts:
-`text` is element content; the value states and URL value states of each
-delimiter are a double-quoted, a single-quoted or an unquoted attribute value,
-where the state before an attribute value counts as unquoted. Every other state
-names no context.
+Two canonical declarations own a Tokenizer language over HTML text; only the
+format's byte transition function is provided.
 
-The one sanitizer fact that lists contexts is `strip_tags`: `html` in element
-content only, since the result keeps quotes, `=` and white space. The HTML
-encoders list none. Their safe contexts depend on `flags`, whose default is a
+- `schemei` finds URL start. Its six target states cover the leading URL position
+  before a bare value or inside either quote form, including an unfinished ASCII
+  scheme name. The recognized attributes are `href`, `src`, `action`,
+  `formaction` and `xlink:href`. The language names no output context and reads
+  the text of a script block as markup, since a script can write a link into the
+  document.
+- `xss` names the output context of a value and has no target state. `text` is
+  element content; the value states of each delimiter are a double-quoted, a
+  single-quoted or an unquoted attribute value, where the state before an
+  attribute value counts as unquoted. A `<script>` start tag opens a script block,
+  which an end tag of the element closes from every state. Inside it, a string
+  literal in quotes is the context of the attribute value in the same quotes; a
+  backslash escapes the next character, and a line end without one closes the
+  literal. Code, template literals and comments are script code. A `/` that opens
+  no comment divides or opens a regular expression literal, so the rest of its
+  line names no context. Every other state names none.
+
+An escaped start tag inside a script comment, the style and other raw-text
+elements, a script element the browser does not run, and the code inside `${…}`
+of a template literal are outside both declarations.
+
+The sanitizer fact of `strip_tags` lists one context: `html` in element content
+only, since the result keeps quotes, `=` and white space. Three `filter_var`
+facts, described below, list every context. The HTML encoders list none. Their safe contexts depend on `flags`, whose default is a
 constant expression the generated signature leaves without a value, so a flags
 condition cannot tell an omitted `flags` from `ENT_COMPAT`.
 
@@ -57,6 +70,13 @@ The conditional sink entries are `SimpleXMLElement::__construct`, `when: [_, _, 
 and `header`, `when: [{caselessPrefix: 'Location:'}]`, a [Caseless prefix](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/e20ddf87a9b93e4331d9764fe98cc854a757eb94/docs/glossary/glossary-models.md#caseless-prefix) condition.
 Digest sanitizers for `md5`, `sha1`, `hash` and `hash_hmac` require `binary` to be false,
 including its omitted default. Entries are sorted by subject spelling.
+Five `filter_var` rows restate the conditions and the `html` kind of the generated ones. The rows of
+`FILTER_VALIDATE_INT`, `FILTER_VALIDATE_BOOL` and `FILTER_VALIDATE_FLOAT` list every context for it,
+since the result is a number, a boolean, false or null. An `options` array can name a `default` that a
+failed validation returns unchanged. The other kinds of `intval` therefore stand in two further rows per
+filter, which require `options` to be 0, its omitted default, or `FILTER_NULL_ON_FAILURE`.
+`FILTER_SANITIZE_NUMBER_INT` and `FILTER_SANITIZE_NUMBER_FLOAT` add `eval` only: their result keeps
+digits and signs, and `--` starts a comment in a query.
 
 | Document | Subject kinds | Content |
 |----------|---------------|---------|

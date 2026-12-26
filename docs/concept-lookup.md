@@ -81,8 +81,8 @@ Bundled Document Sets + selected Library Sets + consumer Document Sets
 - **Boundary:** `strlen` is declared by the generated set and restated by
   the value rules set. The record's flow is the reviewed one; the
   signature and extension are the generated ones.
-- **Conditional Facts:** `filter_var` answers five sanitizer Facts each conditioned on the second argument being one
-  filter constant, with no unconditional sanitizer Fact. The consumer keeps the ones whose condition matches
+- **Conditional Facts:** `filter_var` answers sanitizer Facts each conditioned on the second argument being one of five
+  filter constants, some on the third argument too, with no unconditional sanitizer Fact. The consumer keeps the ones whose condition matches
   its call; this library ranks nothing among them.
 - **Consumer set:** a framework team ships `laravel-sinks/` with a sinks
   document for `DB::raw`. The consumer builds a lookup over the bundled

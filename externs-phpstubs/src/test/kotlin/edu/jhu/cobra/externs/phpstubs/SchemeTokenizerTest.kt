@@ -1,6 +1,5 @@
 package edu.jhu.cobra.externs.phpstubs
 
-import edu.jhu.cobra.commons.phpmodels.OutputContext
 import edu.jhu.cobra.commons.phpmodels.TokenizerLanguage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,13 +11,14 @@ import kotlin.test.assertTrue
 /**
  * Tests for the tokenizer language the canonical vocabulary declares for scheme injection.
  *
- * - `only scheme injection declares a tokenizer` — verifies no other vulnerability type and no source kind holds one
+ * - `only scheme injection and cross-site scripting declare a tokenizer` — verifies no other vulnerability type does
  * - `a value lands at URL start inside a URL attribute value` — verifies the target states over HTML texts
  * - `a position that is not URL start is not a target` — verifies text, comments, other attributes and fixed schemes
  * - `a comment reads as HTML does` — verifies the comment forms that end early
  * - `a closed tag returns to the text state` — verifies the start state, the six targets and the return to text
- * - `a state names the output context of a value written there` — verifies element content, each attribute value
- *   delimiter, URL attribute values, and the states inside a tag that name none
+ * - `a link in a script string is a URL attribute value` — verifies that script text is read as markup, since a script
+ *   can write it into the document
+ * - `no state names an output context` — verifies that only the cross-site scripting language names contexts
  */
 internal class SchemeTokenizerTest {
     private val language: TokenizerLanguage =
@@ -31,8 +31,8 @@ internal class SchemeTokenizerTest {
     private fun atUrlStart(text: String): Boolean = language.run(language.start, text) in language.targets
 
     @Test
-    fun `only scheme injection declares a tokenizer`() {
-        for (type in VulnType.entries - VulnType.SCHEMEI) {
+    fun `only scheme injection and cross-site scripting declare a tokenizer`() {
+        for (type in VulnType.entries - VulnType.SCHEMEI - VulnType.XSS) {
             val declaration = PhpStubs.vocabulary.vulnTypes.getValue(type.id)
             assertNull(declaration.tokenizer, type.id.id)
         }
@@ -129,18 +129,14 @@ internal class SchemeTokenizerTest {
     }
 
     @Test
-    fun `a state names the output context of a value written there`() {
-        fun contextAfter(text: String): OutputContext? = language.context(language.run(language.start, text))
-        assertEquals(OutputContext.ELEMENT, contextAfter("<p>"))
-        assertEquals(OutputContext.ATTRIBUTE_DOUBLE, contextAfter("<input value=\""))
-        assertEquals(OutputContext.ATTRIBUTE_DOUBLE, contextAfter("<a href=\"java"))
-        assertEquals(OutputContext.ATTRIBUTE_SINGLE, contextAfter("<a title='"))
-        assertEquals(OutputContext.ATTRIBUTE_SINGLE, contextAfter("<a href='"))
-        assertEquals(OutputContext.ATTRIBUTE_UNQUOTED, contextAfter("<a title="))
-        assertEquals(OutputContext.ATTRIBUTE_UNQUOTED, contextAfter("<a title=x"))
-        assertEquals(OutputContext.ATTRIBUTE_UNQUOTED, contextAfter("<a href=x"))
-        for (text in listOf("<a", "<a ti", "<a title=\"x\"", "<!-- ", "</p")) {
-            assertNull(contextAfter(text), text)
-        }
+    fun `a link in a script string is a URL attribute value`() {
+        assertTrue(atUrlStart("""<script>document.write("<a href='"""))
+        assertTrue(atUrlStart("""<script>f();</script><a href=""""))
+        assertTrue(atUrlStart("""<script defer src = '"""))
+    }
+
+    @Test
+    fun `no state names an output context`() {
+        assertTrue(language.states.all { language.context(it) == null })
     }
 }

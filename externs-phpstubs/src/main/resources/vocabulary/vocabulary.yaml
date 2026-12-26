@@ -11,7 +11,351 @@ vulnTypes:
   - name: codei
     description: Code injection (eval, assert, dynamic include)
   - name: xss
-    description: Cross-site scripting
+    description: >-
+      Cross-site scripting: a value written into an HTML document adds markup or script code; its tokenizer reads
+      the document text before the value, down to the string literals of a script block
+    # The language has no target state, since a value at any place of the document can attack it.
+    tokenizer:
+      start: text
+      words:
+        script-tag: [script]
+        script-end: ['/script']
+      # The output context of a value written at a state, read by the sanitizer facts. A value written where an
+      # attribute value starts reads as unquoted, since its own first byte may open a quote. A string literal of a
+      # script block reads as the attribute value in the same quotes, and every other place of the block as script
+      # code. A state in a tag name, an attribute name, an HTML comment, after an escape or after a value names none.
+      contexts:
+        element: [text]
+        attribute-double: [value-double, script-value-double, script-double, script-double-less-than]
+        attribute-single: [value-single, script-value-single, script-single, script-single-less-than]
+        attribute-unquoted: [before-value, value-bare, script-before-value, script-value-bare]
+        script:
+          - script-code
+          - script-code-less-than
+          - script-template
+          - script-template-less-than
+          - script-line-comment
+          - script-line-comment-less-than
+          - script-block-comment
+          - script-block-comment-star
+          - script-block-comment-less-than
+      states:
+        text:
+          rules:
+            - {chars: '[<]', next: tag-open}
+        tag-open:
+          rules:
+            - {chars: '[<]', next: tag-open}
+            - {chars: '[!]', next: markup-declaration}
+            - {chars: '[/]', next: end-tag}
+            - {chars: '[?]', next: bogus-comment}
+            - {chars: '[A-Za-z]', next: tag-name}
+          otherwise: text
+        end-tag:
+          rules:
+            - {chars: '[>]', next: text}
+        bogus-comment:
+          rules:
+            - {chars: '[>]', next: text}
+        markup-declaration:
+          rules:
+            - {chars: '[-]', next: markup-declaration-dash}
+            - {chars: '[>]', next: text}
+          otherwise: bogus-comment
+        markup-declaration-dash:
+          rules:
+            - {chars: '[-]', next: comment-start}
+            - {chars: '[>]', next: text}
+          otherwise: bogus-comment
+        comment-start:
+          rules:
+            - {chars: '[>]', next: text}
+            - {chars: '[-]', next: comment-start-dash}
+          otherwise: comment
+        comment-start-dash:
+          rules:
+            - {chars: '[>]', next: text}
+            - {chars: '[-]', next: comment-end}
+          otherwise: comment
+        comment:
+          rules:
+            - {chars: '[-]', next: comment-dash}
+        comment-dash:
+          rules:
+            - {chars: '[-]', next: comment-end}
+          otherwise: comment
+        comment-end:
+          rules:
+            - {chars: '[>]', next: text}
+            - {chars: '[!]', next: comment-end-bang}
+            - {chars: '[-]', next: comment-end}
+          otherwise: comment
+        comment-end-bang:
+          rules:
+            - {chars: '[-]', next: comment-dash}
+            - {chars: '[>]', next: text}
+          otherwise: comment
+        tag-name:
+          track: script-tag
+          rules:
+            - {chars: '[\t\n\f\r /]', next: script-tag, ifWord: true}
+            - {chars: '[>]', next: script-code, ifWord: true}
+            - {chars: '[\t\n\f\r /]', next: tag}
+            - {chars: '[>]', next: text}
+        tag:
+          rules:
+            - {chars: '[\t\n\f\r /]', next: tag}
+            - {chars: '[>]', next: text}
+          otherwise: attribute-name
+        attribute-name:
+          rules:
+            - {chars: '[\t\n\f\r ]', next: attribute-after-name}
+            - {chars: '[/]', next: tag}
+            - {chars: '[=]', next: before-value}
+            - {chars: '[>]', next: text}
+        attribute-after-name:
+          rules:
+            - {chars: '[\t\n\f\r ]', next: attribute-after-name}
+            - {chars: '[/]', next: tag}
+            - {chars: '[=]', next: before-value}
+            - {chars: '[>]', next: text}
+          otherwise: attribute-name
+        before-value:
+          rules:
+            - {chars: '[\t\n\f\r ]', next: before-value}
+            - {chars: '["]', next: value-double}
+            - {chars: "[']", next: value-single}
+            - {chars: '[>]', next: text}
+          otherwise: value-bare
+        value-double:
+          rules:
+            - {chars: '["]', next: tag}
+        value-single:
+          rules:
+            - {chars: "[']", next: tag}
+        value-bare:
+          rules:
+            - {chars: '[\t\n\f\r ]', next: tag}
+            - {chars: '[>]', next: text}
+        # The states of a script start tag repeat those of any other tag, since its `>`, also in `/>`, opens a script
+        # block.
+        script-tag:
+          rules:
+            - {chars: '[\t\n\f\r /]', next: script-tag}
+            - {chars: '[>]', next: script-code}
+          otherwise: script-attribute-name
+        script-attribute-name:
+          rules:
+            - {chars: '[\t\n\f\r ]', next: script-attribute-after-name}
+            - {chars: '[/]', next: script-tag}
+            - {chars: '[=]', next: script-before-value}
+            - {chars: '[>]', next: script-code}
+        script-attribute-after-name:
+          rules:
+            - {chars: '[\t\n\f\r ]', next: script-attribute-after-name}
+            - {chars: '[/]', next: script-tag}
+            - {chars: '[=]', next: script-before-value}
+            - {chars: '[>]', next: script-code}
+          otherwise: script-attribute-name
+        script-before-value:
+          rules:
+            - {chars: '[\t\n\f\r ]', next: script-before-value}
+            - {chars: '["]', next: script-value-double}
+            - {chars: "[']", next: script-value-single}
+            - {chars: '[>]', next: script-code}
+          otherwise: script-value-bare
+        script-value-double:
+          rules:
+            - {chars: '["]', next: script-tag}
+        script-value-single:
+          rules:
+            - {chars: "[']", next: script-tag}
+        script-value-bare:
+          rules:
+            - {chars: '[\t\n\f\r ]', next: script-tag}
+            - {chars: '[>]', next: script-code}
+        # A script block is code, string literals, template literals and comments. An end tag of the script element ends
+        # it from each of them, so each has its own `-less-than` and `-end-tag` state, which return to it after any other
+        # `<`.
+        script-code:
+          rules:
+            - {chars: '["]', next: script-double}
+            - {chars: "[']", next: script-single}
+            - {chars: '[`]', next: script-template}
+            - {chars: '[/]', next: script-slash}
+            - {chars: '[<]', next: script-code-less-than}
+        script-code-less-than:
+          rules:
+            - {chars: '["]', next: script-double}
+            - {chars: "[']", next: script-single}
+            - {chars: '[`]', next: script-template}
+            - {chars: '[/]', next: script-code-end-tag}
+            - {chars: '[<]', next: script-code-less-than}
+          otherwise: script-code
+        script-code-end-tag:
+          track: script-end
+          rules:
+            - {chars: '[>]', next: text, ifWord: true}
+            - {chars: '[\t\n\f\r /]', next: end-tag, ifWord: true}
+            - {chars: '[A-Za-z]', next: script-code-end-tag}
+            - {chars: '["]', next: script-double}
+            - {chars: "[']", next: script-single}
+            - {chars: '[`]', next: script-template}
+            - {chars: '[<]', next: script-code-less-than}
+          otherwise: script-code
+        # A `/` that opens no comment divides or opens a regular expression literal, in which a quote sign opens no
+        # string. The rest of the line after it is therefore no known place.
+        script-slash:
+          rules:
+            - {chars: '[/]', next: script-line-comment}
+            - {chars: '[*]', next: script-block-comment}
+            - {chars: '[\n\r]', next: script-code}
+            - {chars: '[<]', next: script-after-slash-less-than}
+          otherwise: script-after-slash
+        script-after-slash:
+          rules:
+            - {chars: '[\n\r]', next: script-code}
+            - {chars: '[<]', next: script-after-slash-less-than}
+        script-after-slash-less-than:
+          rules:
+            - {chars: '[\n\r]', next: script-code}
+            - {chars: '[/]', next: script-after-slash-end-tag}
+            - {chars: '[<]', next: script-after-slash-less-than}
+          otherwise: script-after-slash
+        script-after-slash-end-tag:
+          track: script-end
+          rules:
+            - {chars: '[>]', next: text, ifWord: true}
+            - {chars: '[\t\n\f\r /]', next: end-tag, ifWord: true}
+            - {chars: '[A-Za-z]', next: script-after-slash-end-tag}
+            - {chars: '[\n\r]', next: script-code}
+            - {chars: '[<]', next: script-after-slash-less-than}
+          otherwise: script-after-slash
+        # A line end without a backslash before it ends a string literal in quotes, as in JavaScript.
+        script-double:
+          rules:
+            - {chars: '["\n\r]', next: script-code}
+            - {chars: '[\\]', next: script-double-escape}
+            - {chars: '[<]', next: script-double-less-than}
+        script-double-escape:
+          rules:
+            - {chars: '[\r]', next: script-double-escape}
+            - {chars: '[<]', next: script-double-less-than}
+          otherwise: script-double
+        script-double-less-than:
+          rules:
+            - {chars: '["\n\r]', next: script-code}
+            - {chars: '[\\]', next: script-double-escape}
+            - {chars: '[/]', next: script-double-end-tag}
+            - {chars: '[<]', next: script-double-less-than}
+          otherwise: script-double
+        script-double-end-tag:
+          track: script-end
+          rules:
+            - {chars: '[>]', next: text, ifWord: true}
+            - {chars: '[\t\n\f\r /]', next: end-tag, ifWord: true}
+            - {chars: '[A-Za-z]', next: script-double-end-tag}
+            - {chars: '["\n\r]', next: script-code}
+            - {chars: '[\\]', next: script-double-escape}
+            - {chars: '[<]', next: script-double-less-than}
+          otherwise: script-double
+        script-single:
+          rules:
+            - {chars: "['\\n\\r]", next: script-code}
+            - {chars: '[\\]', next: script-single-escape}
+            - {chars: '[<]', next: script-single-less-than}
+        script-single-escape:
+          rules:
+            - {chars: '[\r]', next: script-single-escape}
+            - {chars: '[<]', next: script-single-less-than}
+          otherwise: script-single
+        script-single-less-than:
+          rules:
+            - {chars: "['\\n\\r]", next: script-code}
+            - {chars: '[\\]', next: script-single-escape}
+            - {chars: '[/]', next: script-single-end-tag}
+            - {chars: '[<]', next: script-single-less-than}
+          otherwise: script-single
+        script-single-end-tag:
+          track: script-end
+          rules:
+            - {chars: '[>]', next: text, ifWord: true}
+            - {chars: '[\t\n\f\r /]', next: end-tag, ifWord: true}
+            - {chars: '[A-Za-z]', next: script-single-end-tag}
+            - {chars: "['\\n\\r]", next: script-code}
+            - {chars: '[\\]', next: script-single-escape}
+            - {chars: '[<]', next: script-single-less-than}
+          otherwise: script-single
+        script-template:
+          rules:
+            - {chars: '[`]', next: script-code}
+            - {chars: '[\\]', next: script-template-escape}
+            - {chars: '[<]', next: script-template-less-than}
+        script-template-escape:
+          rules:
+            - {chars: '[<]', next: script-template-less-than}
+          otherwise: script-template
+        script-template-less-than:
+          rules:
+            - {chars: '[`]', next: script-code}
+            - {chars: '[\\]', next: script-template-escape}
+            - {chars: '[/]', next: script-template-end-tag}
+            - {chars: '[<]', next: script-template-less-than}
+          otherwise: script-template
+        script-template-end-tag:
+          track: script-end
+          rules:
+            - {chars: '[>]', next: text, ifWord: true}
+            - {chars: '[\t\n\f\r /]', next: end-tag, ifWord: true}
+            - {chars: '[A-Za-z]', next: script-template-end-tag}
+            - {chars: '[`]', next: script-code}
+            - {chars: '[\\]', next: script-template-escape}
+            - {chars: '[<]', next: script-template-less-than}
+          otherwise: script-template
+        script-line-comment:
+          rules:
+            - {chars: '[\n\r]', next: script-code}
+            - {chars: '[<]', next: script-line-comment-less-than}
+        script-line-comment-less-than:
+          rules:
+            - {chars: '[\n\r]', next: script-code}
+            - {chars: '[/]', next: script-line-comment-end-tag}
+            - {chars: '[<]', next: script-line-comment-less-than}
+          otherwise: script-line-comment
+        script-line-comment-end-tag:
+          track: script-end
+          rules:
+            - {chars: '[>]', next: text, ifWord: true}
+            - {chars: '[\t\n\f\r /]', next: end-tag, ifWord: true}
+            - {chars: '[A-Za-z]', next: script-line-comment-end-tag}
+            - {chars: '[\n\r]', next: script-code}
+            - {chars: '[<]', next: script-line-comment-less-than}
+          otherwise: script-line-comment
+        script-block-comment:
+          rules:
+            - {chars: '[*]', next: script-block-comment-star}
+            - {chars: '[<]', next: script-block-comment-less-than}
+        script-block-comment-star:
+          rules:
+            - {chars: '[*]', next: script-block-comment-star}
+            - {chars: '[/]', next: script-code}
+            - {chars: '[<]', next: script-block-comment-less-than}
+          otherwise: script-block-comment
+        script-block-comment-less-than:
+          rules:
+            - {chars: '[*]', next: script-block-comment-star}
+            - {chars: '[/]', next: script-block-comment-end-tag}
+            - {chars: '[<]', next: script-block-comment-less-than}
+          otherwise: script-block-comment
+        script-block-comment-end-tag:
+          track: script-end
+          rules:
+            - {chars: '[>]', next: text, ifWord: true}
+            - {chars: '[\t\n\f\r /]', next: end-tag, ifWord: true}
+            - {chars: '[A-Za-z]', next: script-block-comment-end-tag}
+            - {chars: '[*]', next: script-block-comment-star}
+            - {chars: '[<]', next: script-block-comment-less-than}
+          otherwise: script-block-comment
   - name: headeri
     description: HTTP header injection and response splitting
   - name: ssrf
@@ -43,14 +387,6 @@ vulnTypes:
         - url-single-scheme
       words:
         url-attribute: [href, src, action, formaction, 'xlink:href']
-      # The output context of a value written at a state, read by the sanitizer facts that list contexts. A value
-      # written where an attribute value starts reads as unquoted, since its own first byte may open a quote; a state
-      # in a tag name, an attribute name, a comment or after a value names none.
-      contexts:
-        element: [text]
-        attribute-double: [value-double, url-double-start, url-double-scheme, url-double-fixed]
-        attribute-single: [value-single, url-single-start, url-single-scheme, url-single-fixed]
-        attribute-unquoted: [before-value, value-bare, url-before-value, url-bare-scheme, url-bare-fixed]
       states:
         text:
           rules:

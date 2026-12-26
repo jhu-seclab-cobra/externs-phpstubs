@@ -29,6 +29,7 @@ private val PHP_IDENTIFIER = Regex("[A-Za-z_\\x80-\\uFFFF][A-Za-z0-9_\\x80-\\uFF
  * - `constant lookup strips the leading slash and rejects a member spelling` — verifies the spelling boundary
  * - `a constant record carries its typed signature and extension` — verifies value and type reach the consumer
  * - `integer limits and size describe a 64-bit build` — verifies all three integer values
+ * - `the filter constants that php-src defines by another name or as a flag have their values` — verifies three values
  * - `a constant that depends on the host, the build or the run declares a type and no value` — checks absent values
  * - `class constant lookup accepts both spellings` — verifies the qualified and split forms
  * - `property lookup accepts both spellings` — verifies the qualified and split forms over a consumer set
@@ -107,6 +108,14 @@ internal class BuiltinLookupExactTest {
             assertEquals("int", signature.type.raw, name)
             assertEquals(value.toString(), signature.value, name)
         }
+    }
+
+    @Test
+    fun `the filter constants that php-src defines by another name or as a flag have their values`() {
+        val value = { name: String -> PhpStubs.constant(name)?.typedSignature?.value }
+        assertEquals(value("FILTER_DEFAULT"), assertNotNull(value("FILTER_UNSAFE_RAW")))
+        assertEquals(value("FILTER_VALIDATE_BOOLEAN"), assertNotNull(value("FILTER_VALIDATE_BOOL")))
+        assertEquals("134217728", value("FILTER_NULL_ON_FAILURE"))
     }
 
     @Test

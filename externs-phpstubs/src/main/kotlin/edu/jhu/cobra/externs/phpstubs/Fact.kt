@@ -47,7 +47,7 @@ public data class SourceFact(
  * The vulnerability types a call neutralizes: in its result, or, with a [check], in the argument a call
  * returning the accepting value accepted. The check also carries the class or type set of that argument. A result
  * fact with [contexts] neutralizes its types only in a value written into one of those output contexts; null means
- * every context.
+ * that its declaration lists none.
  */
 public data class SanitizerFact(
     override val owner: ModelSubject,

@@ -127,3 +127,15 @@
   signature:
     type: int
     value: '516'
+
+# FILTER_VALIDATE_BOOL and FILTER_VALIDATE_BOOLEAN name the same PHP filter.
+- subject:
+    constant: FILTER_VALIDATE_BOOL
+  signature:
+    type: int
+    value: '258'
+- subject:
+    constant: FILTER_NULL_ON_FAILURE
+  signature:
+    type: int
+    value: '134217728'

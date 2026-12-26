@@ -99,7 +99,7 @@ models/
 vocabulary/
 ├── index.txt              # comment only: the set ships no model document
 ├── provenance.yaml        # producer externs-phpstubs canonical vocabulary; verification manual
-├── vocabulary.yaml        # sixteen vulnerability types (schemei with a tokenizer language), three source kinds
+├── vocabulary.yaml        # sixteen vulnerability types (schemei and xss with a tokenizer language), three source kinds
 ├── policy.yaml            # user-input and external-input enable every type; server-path all but schemei
 └── psalm-mapping.yaml     # psalm kinds → canonical names; has_quotes, cookie, user_secret, system_secret → ignore
 ```
@@ -107,7 +107,9 @@ vocabulary/
 The bundled declarations target 64-bit PHP. In `manual/core.yaml`,
 `PHP_INT_SIZE` is 8 bytes, `PHP_INT_MAX` is 9223372036854775807 and
 `PHP_INT_MIN` is -9223372036854775808. The integer value of
-`FILTER_UNSAFE_RAW` is 516, the same as `FILTER_DEFAULT` in `core.yaml`.
+`FILTER_UNSAFE_RAW` is 516, the same as `FILTER_DEFAULT` in `core.yaml`,
+and that of `FILTER_VALIDATE_BOOL` is 258, the same as
+`FILTER_VALIDATE_BOOLEAN` there. `FILTER_NULL_ON_FAILURE` is 134217728.
 
 For constants that vary with the host, PHP version, build or run,
 `manual/core.yaml` supplies the type and omits the value. These include
