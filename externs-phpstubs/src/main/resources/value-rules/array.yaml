@@ -233,6 +233,16 @@
 - subject: {function: in_array}
   returns: bool
   propagation: [{from: argument(0), to: return}, {from: argument(1), to: return}]
+# Swoole manual: the callback receives each element of list; the result holds its return values under the keys of list.
+- subject: {function: swoole\coroutine\map}
+  returns: any
+  callbacks:
+    - callable: {kind: argument, position: 1}
+      supply: {kind: joined-inputs, count: 1}
+  propagation:
+    - {from: argument(0), to: return}
+    - {from: argument(0), to: callback(argument(1)).parameter(0)}
+    - {from: callback(argument(1)).return, to: return}
 # Immediate invocation; retains the ordinary result inputs of the existing summary or its default.
 - subject: {function: uasort}
   returns: any

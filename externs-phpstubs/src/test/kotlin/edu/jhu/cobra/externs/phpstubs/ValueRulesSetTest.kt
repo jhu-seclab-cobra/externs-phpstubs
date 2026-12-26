@@ -40,6 +40,10 @@ import kotlin.test.assertTrue
  *   the value rules set lets the assertion through, and that session_id, hex2bin, cli_get_process_title and
  *   gc_enabled carry none
  * - `mode-switching subjects carry a conditional entry and an unconditional one` — verifies print_r and var_export
+ * - `a builtin that returns the value stored before declares the flow of the stored argument` — verifies the merged
+ *   records of the setters of a process setting, and that an argument which only selects the setting passes nothing
+ * - `strtok passes its first argument to the result with and without a token` — verifies the one unconditional unit,
+ *   since a call without a token returns text of an earlier string
  * - `representative units follow the PHP manual` — verifies typed results and flow sets
  * - `builtins that return an argument or the receiver declare the flow unchanged` — verifies the one unchanged flow of
  *   `strval`, `array_reduce`, the date object functions and methods and `DirectoryIterator::current`, and that the
@@ -69,8 +73,9 @@ import kotlin.test.assertTrue
  * - `callable-taking builtins declare the flows into and out of their callback` — verifies the callback flows of
  *   `array_map`, `array_filter`, `array_reduce`, `array_walk`, `usort`, `call_user_func`, `call_user_func_array`
  *   and `register_tick_function`, and that the flows around the callback are kept
- * - `preg_replace_callback rules return the callback result` — verifies the flow sets of `preg_replace_callback` and
- *   `preg_replace_callback_array`: the callback return flows into the result beside the subject flows
+ * - `preg_replace_callback rules return the callback result` — verifies the flow sets of `preg_replace_callback`,
+ *   `mb_ereg_replace_callback` and `preg_replace_callback_array`: the callback return flows into the result beside the
+ *   subject flows
  * - `every callback port names a callable parameter` — verifies each callback port of every merged function names
  *   a declared parameter whose type admits `callable`, or whose elements the unit declares as callables
  */
@@ -82,7 +87,8 @@ internal class ValueRulesSetTest {
             "array_diff_uassoc", "array_diff_ukey", "array_intersect_uassoc", "array_intersect_ukey",
             "array_udiff", "array_udiff_assoc", "array_uintersect", "array_uintersect_assoc",
             "array_udiff_uassoc", "array_uintersect_uassoc", "iterator_apply",
-            "preg_replace_callback", "preg_replace_callback_array")
+            "preg_replace_callback", "preg_replace_callback_array", "mb_ereg_replace_callback",
+            "swoole\\coroutine\\map")
         val methods = listOf("ArrayIterator::uasort", "ArrayIterator::uksort",
             "ArrayObject::uasort", "ArrayObject::uksort")
         val expected: Set<ModelSubject> = functions.map(::FunctionSubject).toSet() + methods.map(MethodSubject::parse)
@@ -180,6 +186,30 @@ internal class ValueRulesSetTest {
             assertEquals(ValueUnit(ReturnKind.STR, listOf(argumentToReturn(0))), conditional.body.valueUnit())
             assertNull(branches.single { it.condition == null }.body.propagation, name)
         }
+    }
+
+    // PHP 8.6.1: the second of two calls ini_set('user_agent', $value) returns $value, which the first one stored. No call
+    // returns the name of the setting.
+    @Test
+    fun `a builtin that returns the value stored before declares the flow of the stored argument`() {
+        val storedFirst = listOf("mb_regex_set_options", "session_cache_limiter", "session_id", "session_module_name",
+            "session_name", "session_save_path", "set_error_handler", "set_exception_handler", "set_include_path")
+        val storedSecond = listOf("apache_note", "assert_options", "ini_alter", "ini_set", "readline_info")
+        val storeNothing = listOf("apache_getenv", "ini_get")
+        val expected = storedFirst.associateWith { listOf(Port.Argument(0) to Port.Return) } +
+            storedSecond.associateWith { listOf(Port.Argument(1) to Port.Return) } +
+            storeNothing.associateWith { emptyList() }
+        for ((name, flows) in expected) {
+            assertEquals(flows, assertNotNull(PhpStubs.function(name), name).flows.map { it.from to it.to }, name)
+        }
+    }
+
+    // PHP 8.6.1: after $token = strtok('a <b>', ' '), the call strtok($token) returns '<b>', text of the first string.
+    @Test
+    fun `strtok passes its first argument to the result with and without a token`() {
+        val entry = rules.entries.single { it.subject == FunctionSubject("strtok") }
+        assertNull(entry.condition)
+        assertEquals(ValueUnit(ReturnKind.STR, listOf(argumentToReturn(0))), entry.body.valueUnit())
     }
 
     @Test
@@ -489,10 +519,13 @@ internal class ValueRulesSetTest {
 
     @Test
     fun `preg_replace_callback rules return the callback result`() {
-        assertEquals(
-            listOf(argumentToReturn(1), argumentToReturn(2), Propagation(from = Port.CallbackReturn(1), to = Port.Return)),
-            unitOf("preg_replace_callback").propagation,
-        )
+        for (name in listOf("preg_replace_callback", "mb_ereg_replace_callback")) {
+            assertEquals(
+                listOf(argumentToReturn(1), argumentToReturn(2), Propagation(from = Port.CallbackReturn(1), to = Port.Return)),
+                unitOf(name).propagation,
+                name,
+            )
+        }
         assertEquals(
             listOf(argumentToReturn(1), Propagation(from = Port.CallbackReturn(0), to = Port.Return)),
             unitOf("preg_replace_callback_array").propagation,

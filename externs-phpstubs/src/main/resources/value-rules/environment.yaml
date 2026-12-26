@@ -1,7 +1,21 @@
 # Hand-maintained value rules set: value units the generated set lacks or states wrongly.
-# Runtime I/O boundary (PHP manual: Info, Readline, Filter, Network, Error handling).
+# Runtime I/O boundary (PHP manual: Info, Readline, Filter, Network, Error handling, Apache).
 # An entry whose unit differs from the generated one carries the PHP manual reason above it.
+# A builtin that stores an argument and returns the value stored before declares the flow of that argument into the
+# result: an earlier call of the same builtin can have stored it. A flow names only the operands of one call, so it stands
+# for the argument of that earlier call. An argument that only selects the setting declares no flow.
 
+# PHP manual: the result is the value of the Apache variable; variable only selects it.
+- subject: {function: apache_getenv}
+  returns: any
+# PHP manual: sets the note to note_value and returns its previous value; note_name only selects it.
+- subject: {function: apache_note}
+  returns: any
+  propagation: [{from: argument(1), to: return}]
+# PHP manual: value is the new value for the option, and the result is the original setting; option only selects it.
+- subject: {function: assert_options}
+  returns: any
+  propagation: [{from: argument(1), to: return}]
 - subject: {function: filter_input}
   returns: any
 - subject: {function: filter_var}
@@ -13,8 +27,27 @@
 # PHP manual: returns void; the header string is sent, never returned.
 - subject: {function: header}
   returns: any
+# PHP manual: alias of ini_set.
+- subject: {function: ini_alter}
+  returns: any
+  propagation: [{from: argument(1), to: return}]
+# PHP manual: the result is the value of the setting, or false; option only selects it.
+- subject: {function: ini_get}
+  returns: any
+# PHP manual: value is the new value for the option, and the result is the old value, or false; option only selects it.
+- subject: {function: ini_set}
+  returns: any
+  propagation: [{from: argument(1), to: return}]
 # PHP manual: the result is the line the user typed; prompt is only displayed.
 - subject: {function: readline}
   returns: str
+# PHP manual: value is the new value of the setting, and the result is the old value; var_name only selects it.
+- subject: {function: readline_info}
+  returns: any
+  propagation: [{from: argument(1), to: return}]
+# PHP manual: the result is the handler that an earlier call passed as callback; error_levels only selects the errors.
+- subject: {function: set_error_handler}
+  returns: any
+  propagation: [{from: argument(0), to: return}]
 - subject: {function: trigger_error}
   returns: bool

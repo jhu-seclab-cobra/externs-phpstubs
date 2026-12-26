@@ -23,6 +23,20 @@
 - subject: {function: htmlspecialchars}
   returns: str
   propagation: [{from: argument(0), to: return}]
+# PHP manual: the callback receives the array of matches, and its return value replaces each match in string; the
+# result holds no text of pattern.
+- subject: {function: mb_ereg_replace_callback}
+  returns: any
+  callbacks:
+    - callable: {kind: argument, position: 1}
+      supply: {kind: array-value, position: 2}
+  propagation:
+  - from: argument(1)
+    to: return
+  - from: argument(2)
+    to: return
+  - from: callback(argument(1)).return
+    to: return
 # Immediate invocation; retains the ordinary result inputs of the existing summary or its default.
 - subject: {function: preg_replace_callback}
   returns: any
@@ -86,7 +100,9 @@
 - subject: {function: strstr}
   returns: str
   propagation: [{from: argument(0), to: return}]
-# PHP manual: the result is a token of string; token only delimits.
+# PHP manual: the result is a token of string; token only delimits. A call without token takes its first argument as the
+# delimiters and returns the next token of the string of an earlier call. A flow names only the operands of one call, so
+# the flow of the delimiters stands for that string, which can hold the same request value.
 - subject: {function: strtok}
   returns: str
   propagation: [{from: argument(0), to: return}]
