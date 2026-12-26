@@ -60,11 +60,20 @@ format's byte transition function is provided.
   template literals and comments are script code. A `/` that opens no comment
   divides or opens a regular expression literal, so the rest of its line names no
   context. Every other state names none.
+- Between `<svg>` and `</svg>`, the language of `xss` reads the elements named above
+  as ordinary ones, whose content holds tags. An element inside `<svg>` can hold
+  HTML (`desc`, `foreignObject`, `title`), and which end tag then leaves the
+  `<svg>` element depends on every element still open, which the states do not
+  hold. After one of these three, an element named above, a nested `<svg>` or
+  `<math>`, or a CDATA section inside `<svg>`, and after a `<math>` start tag, the
+  rest of the text is therefore read with ordinary elements only, and an end tag
+  there ends at its first `>`.
 
 A script element the browser does not run, the code inside `${…}` of a template
-literal, a `<!--` that opens a line comment in script code, and the content of
-`<svg>` and `<math>`, whose elements hold tags whatever their name, are outside
-`xss`. `schemei` also reads the text of the elements above as markup.
+literal, a `<!--` that opens a line comment in script code, a script element inside
+`<svg>` or `<math>`, and the text of the elements above after a `<math>` or such an
+`<svg>` element are outside `xss`. `schemei` also reads the text of the elements
+above as markup.
 
 The sanitizer fact of `strip_tags` lists one context: `html` in element content
 only, since the result keeps quotes, `=` and white space. Five `filter_var`

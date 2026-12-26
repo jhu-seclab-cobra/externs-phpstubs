@@ -22,6 +22,31 @@ vulnTypes:
         # The elements whose text holds no tag but their own end tag.
         raw-text-element: [iframe, noembed, noframes, noscript, script, style, textarea, title, xmp]
         script-element: [script]
+        svg-element: [svg]
+        math-element: [math]
+        raw-text-or-foreign-element:
+          [iframe, math, noembed, noframes, noscript, script, style, svg, textarea, title, xmp]
+        # The elements that read differently in `<svg>` content and in HTML, and those whose content is HTML again or
+        # nests `<svg>`. After one of them in `<svg>` content, a `</svg>` does not tell where HTML begins.
+        undecided-element:
+          - desc
+          - foreignobject
+          - iframe
+          - math
+          - noembed
+          - noframes
+          - noscript
+          - script
+          - style
+          - svg
+          - textarea
+          - title
+          - xmp
+      # In `<svg>` content an element is an ordinary one whatever its name, so no raw text and no script block starts.
+      # In `undecided`, which lasts to the end of the document, the text may be HTML, `<svg>` or `<math>` content: a
+      # value there is reported as if every element were an ordinary one. A tag such as `<p>`, which ends `<svg>`
+      # content in a browser, needs no rule, since both parts read alike up to a tag of `undecided-element`.
+      modes: [html, svg, undecided]
       # The output context of a value written at a state, read by the sanitizer facts. A value written where an
       # attribute value starts reads as unquoted, since its own first byte may open a quote. A place of a script block
       # has the context the embedded language gives it. A state in a tag name, an attribute name, an HTML comment, or
@@ -101,8 +126,12 @@ vulnTypes:
           rules:
             - {chars: '[<]', next: tag-open}
             - {chars: '[!]', next: markup-declaration}
+            # The quote sign of an end tag may be raw text there, so it does not keep the `>` from ending the tag.
+            - {chars: '[/]', next: bogus-comment, ifMode: undecided}
             - {chars: '[/]', next: end-tag}
             - {chars: '[?]', next: bogus-comment}
+            - {chars: '[A-Za-z]', next: svg-tag-name, ifMode: svg}
+            - {chars: '[A-Za-z]', next: undecided-tag-name, ifMode: undecided}
             - {chars: '[A-Za-z]', next: tag-name}
           otherwise: text
         # An end tag may carry attributes, which the browser drops; a `>` in a quoted value does not end it.
@@ -112,7 +141,10 @@ vulnTypes:
             - {chars: '[A-Za-z]', next: end-tag-name}
           otherwise: bogus-comment
         end-tag-name:
+          track: svg-element
           rules:
+            - {chars: '[>]', next: text, ifWord: svg-element, mode: html}
+            - {chars: '[\t\n\f\r /]', next: end-tag-before-attribute, ifWord: svg-element, mode: html}
             - {chars: '[>]', next: text}
             - {chars: '[\t\n\f\r /]', next: end-tag-before-attribute}
         end-tag-before-attribute:
@@ -147,6 +179,8 @@ vulnTypes:
             - {chars: '[>]', next: text}
         markup-declaration:
           rules:
+            # A CDATA section of `<svg>` content holds text up to `]]>`, a `</svg>` in it included.
+            - {chars: '[\[]', next: bogus-comment, ifMode: svg, mode: undecided}
             - {chars: '[-]', next: markup-declaration-dash}
             - {chars: '[>]', next: text}
           otherwise: bogus-comment
@@ -183,11 +217,26 @@ vulnTypes:
             - {chars: '[-]', next: comment-dash}
             - {chars: '[>]', next: text}
           otherwise: comment
+        svg-tag-name:
+          track: undecided-element
+          rules:
+            - {chars: '[\t\n\f\r /]', next: tag, ifWord: undecided-element, mode: undecided}
+            - {chars: '[>]', next: text, ifWord: undecided-element, mode: undecided}
+            - {chars: '[\t\n\f\r /]', next: tag}
+            - {chars: '[>]', next: text}
+        undecided-tag-name:
+          rules:
+            - {chars: '[\t\n\f\r /]', next: tag}
+            - {chars: '[>]', next: text}
         # The states of a start tag keep the name of a raw text element, since its `>`, also in `/>`, opens the text of
         # the element.
         tag-name:
-          track: raw-text-element
+          track: raw-text-or-foreign-element
           rules:
+            - {chars: '[\t\n\f\r /]', next: tag, ifWord: svg-element, mode: svg}
+            - {chars: '[>]', next: text, ifWord: svg-element, mode: svg}
+            - {chars: '[\t\n\f\r /]', next: tag, ifWord: math-element, mode: undecided}
+            - {chars: '[>]', next: text, ifWord: math-element, mode: undecided}
             - {chars: '[\t\n\f\r /]', next: tag}
             - {chars: '[>]', next: script-data, ifWord: script-element}
             - {chars: '[>]', next: raw-text, ifWord: raw-text-element}

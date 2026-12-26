@@ -21,6 +21,10 @@ import kotlin.test.assertNull
  *   comment end, and the end tags that close the block without the comment opener or the start tag
  * - `the text of a raw text element holds no tag but its own end tag` — each element, other end tags, longer names and
  *   the text after the element
+ * - `an element in svg content is an ordinary one whatever its name` — each element whose text in HTML opens no tag
+ * - `the end tag of an svg element without such elements returns to HTML` — raw text and a script block after it
+ * - `after an element that can hold HTML in svg content every element is an ordinary one` — title, desc, foreignObject,
+ *   a nested svg element, a CDATA section and the content of a math element, up to the end of the text
  * - `an end tag ends after its quoted attribute values` — both quotes, an empty and an unquoted value
  * - `a quoted string literal reads as the attribute value in the same quotes` — both quotes, escapes and line ends
  * - `the end of a string literal returns to script code` — the closing quote and a line end without a backslash
@@ -118,6 +122,45 @@ internal class MarkupTokenizerTest {
             }
         }
         assertContext(OutputContext.ELEMENT, "<title></textarea><b title=\"", "<p>The <b> element</p>")
+    }
+
+    @Test
+    fun `an element in svg content is an ordinary one whatever its name`() {
+        val names = listOf("iframe", "noembed", "noframes", "noscript", "script", "style", "textarea", "title", "xmp")
+        for (name in names + "g") {
+            for (start in listOf("<svg>", "<SVG width=\"1\">", "<svg/>", "<svg><path d=\"M0\"/>")) {
+                assertContext(OutputContext.ELEMENT, "$start<$name>")
+                assertContext(OutputContext.ATTRIBUTE_DOUBLE, "$start<$name><b title=\"", "$start<$name id=\"")
+            }
+        }
+        assertContext(null, "<svg></g title=\">")
+    }
+
+    @Test
+    fun `the end tag of an svg element without such elements returns to HTML`() {
+        for (end in listOf("</svg>", "</SVG >", "</g></svg>")) {
+            assertContext(OutputContext.SCRIPT, "<svg><g>$end<script>var a = ")
+            assertContext(OutputContext.ELEMENT, "<svg><g>$end<title><b title=\"")
+        }
+        assertContext(OutputContext.ATTRIBUTE_DOUBLE, "<svg></svgs><title><b title=\"")
+    }
+
+    @Test
+    fun `after an element that can hold HTML in svg content every element is an ordinary one`() {
+        val undecided =
+            listOf(
+                "<svg><title>t</title></svg>",
+                "<svg><desc></svg></desc>",
+                "<svg><foreignObject><p></p></foreignObject></svg>",
+                "<svg><svg></svg></svg>",
+                "<svg><![CDATA[</svg>]]>",
+                "<math>",
+                "<math display=\"block\"><mi>x</mi></math>",
+            )
+        for (start in undecided) {
+            assertContext(OutputContext.ATTRIBUTE_DOUBLE, "$start<title><b title=\"", "$start</p x=\"><b title=\"")
+            assertContext(OutputContext.ELEMENT, "$start<script>var a = '", "$start</b title=\">")
+        }
     }
 
     @Test
