@@ -19,6 +19,16 @@
   holds with an allowed tag too, whose attributes stay: `strip_tags($_GET['x'], '<b>')` keeps an event handler. The `sql`
   fact of `addslashes` holds outside quote signs, where a value changes the query with no character that the function
   escapes.
+- **Validation with an options array.** The three validations of `filter_var` cover `scheme` only when `options` is
+  omitted, 0 or a listed flag, since a condition cannot tell an array that names a range from one whose `default` comes
+  from the request. So `<a href="` followed by `filter_var($_GET['x'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])`
+  gives a false scheme Finding, although PHP prints a number or nothing. A text search of the 258 PHP projects
+  of PHPCVEs finds about 12 such calls, none at the start of a URL attribute.
+- **JSON string in a quoted attribute.** `json_encode` has no sanitizer fact. Its result for a string starts with `"`, so
+  `<a href="` followed by `json_encode($_GET['x'])` gives an empty `href` and a false scheme Finding beside the true XSS
+  Finding. In an unquoted attribute the browser removes the quote signs, and the scheme Finding is true, so a fact for
+  `scheme` would have to depend on the quote sign before the value. A text search of PHPCVEs finds none of its 12,902 calls
+  directly at the start of a URL attribute.
 - Which URL arguments cause a request and require an `ssrf` sink Fact? On PHP 8.5.12, `Dom\XMLDocument::createFromFile`,
   `Dom\Document::schemaValidate` and `Dom\Document::relaxNgValidate` send requests but lack that Fact.
   Independent confirmation requires a declaration or implementation identifying the URL argument.
