@@ -7,10 +7,18 @@
   differ from PHP 8.5.12 (`E_ALL` 32767 against 30719, `FILTER_VALIDATE_MAC`
   281 against 276, `OPENSSL_ALGO_MD5` 4 against 2); the cause (PHP version or
   declaration error) is not established.
-- How should the constant producer cover the missing extension declarations? The reported comparison found declarations for 242 of the 3025 global constants defined by PHP 8.5.12. Reproducing that intersection requires the PHP build configuration and enabled extension list, both missing from the comparison. Missing examples include `FILEINFO_*`, `LIBXML_*` and `SOAP_*` constants. The models declare `CURLOPT_URL`, `SEEK_SET` and `LOCK_EX`. A call
+- How should the constant producer cover the missing extension declarations? The reported comparison found declarations for 242 of the 3025 global constants defined by PHP 8.5.12. Reproducing that intersection requires the PHP build configuration and enabled extension list, both missing from the comparison. Missing examples include `FILEINFO_*`, `LIBXML_*` and `SOAP_*` constants, and in the filter extension `FILTER_SANITIZE_FULL_SPECIAL_CHARS`, `FILTER_REQUIRE_ARRAY` and `FILTER_FLAG_ALLOW_HEX`. The models declare `CURLOPT_URL`, `SEEK_SET` and `LOCK_EX`. A call
   with an undeclared constant as an argument is reported by no sink, so `new finfo(FILEINFO_NONE, $_GET['m'])` and
   `new SimpleXMLElement($_GET['u'], LIBXML_NOENT, true)` report nothing while the same calls with the literal flag
-  report their constructor sink.
+  report their constructor sink. PHP throws an error at a constant that is not defined, so the analysis reads no statement
+  after such a call either: `filter_var($_GET['x'], FILTER_SANITIZE_FULL_SPECIAL_CHARS); echo $_GET['x'];` reports nothing.
+- **Sanitizer facts without the condition their result depends on.** Facts of three functions cover results that
+  PHP returns unsafe, so their Findings are missed. The `html` facts of `filter_var`, and the `scheme` facts of its two
+  number filters, hold for every `options`, although an `options` array can name a `default` that a failed validation
+  returns unchanged, and `FILTER_REQUIRE_ARRAY` returns an array with the keys of the argument. The fact of `strip_tags`
+  holds with an allowed tag too, whose attributes stay: `strip_tags($_GET['x'], '<b>')` keeps an event handler. The `sql`
+  fact of `addslashes` holds outside quote signs, where a value changes the query with no character that the function
+  escapes.
 - Which URL arguments cause a request and require an `ssrf` sink Fact? On PHP 8.5.12, `Dom\XMLDocument::createFromFile`,
   `Dom\Document::schemaValidate` and `Dom\Document::relaxNgValidate` send requests but lack that Fact.
   Independent confirmation requires a declaration or implementation identifying the URL argument.
