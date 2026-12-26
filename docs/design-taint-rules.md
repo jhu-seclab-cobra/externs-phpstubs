@@ -38,9 +38,9 @@ taint-rules/
 Two canonical declarations own a Tokenizer language over HTML text; only the
 format's byte transition function is provided.
 
-- `schemei` finds URL start. Its six target states cover the leading URL position
-  before a bare value or inside either quote form, including an unfinished ASCII
-  scheme name. The recognized attributes are `href`, `src`, `action`,
+- `schemei` has six target states. They cover the leading URL position before a
+  bare value or inside either quote form, including an unfinished ASCII scheme
+  name. The recognized attributes are `href`, `src`, `action`,
   `formaction` and `xlink:href`. The language names no output context and reads
   the text of a script block as markup, since a script can write a link into the
   document.
