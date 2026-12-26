@@ -17,7 +17,6 @@ import edu.jhu.cobra.commons.phpmodels.ReturnKind
 import edu.jhu.cobra.commons.phpmodels.ValueUnit
 import edu.jhu.cobra.commons.phpmodels.Verification
 import edu.jhu.cobra.commons.value.BoolVal
-import edu.jhu.cobra.commons.value.NullVal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -43,8 +42,8 @@ import kotlin.test.assertTrue
  * - `mode-switching subjects carry a conditional entry and an unconditional one` — verifies print_r and var_export
  * - `a builtin that returns the value stored before declares the flow of the stored argument` — verifies the merged
  *   records of the setters of a process setting, and that an argument which only selects the setting passes nothing
- * - `strtok takes the subject from its first argument only beside a token` — verifies the branch without a token
- *   declares no flow
+ * - `strtok passes its first argument to the result with and without a token` — verifies the one unconditional unit,
+ *   since a call without a token returns text of an earlier string
  * - `representative units follow the PHP manual` — verifies typed results and flow sets
  * - `builtins that return an argument or the receiver declare the flow unchanged` — verifies the one unchanged flow of
  *   `strval`, `array_reduce`, the date object functions and methods and `DirectoryIterator::current`, and that the
@@ -205,13 +204,12 @@ internal class ValueRulesSetTest {
         }
     }
 
+    // PHP 8.6.1: after $token = strtok('a <b>', ' '), the call strtok($token) returns '<b>', text of the first string.
     @Test
-    fun `strtok takes the subject from its first argument only beside a token`() {
-        val branches = rules.entries.filter { it.subject == FunctionSubject("strtok") }
-        val oneArgument = branches.single { it.condition != null }
-        assertEquals(ArgPattern(listOf(null, NullVal)), oneArgument.condition)
-        assertEquals(ValueUnit(ReturnKind.STR, emptyList()), oneArgument.body.valueUnit())
-        assertEquals(ValueUnit(ReturnKind.STR, listOf(argumentToReturn(0))), unitOf("strtok"))
+    fun `strtok passes its first argument to the result with and without a token`() {
+        val entry = rules.entries.single { it.subject == FunctionSubject("strtok") }
+        assertNull(entry.condition)
+        assertEquals(ValueUnit(ReturnKind.STR, listOf(argumentToReturn(0))), entry.body.valueUnit())
     }
 
     @Test

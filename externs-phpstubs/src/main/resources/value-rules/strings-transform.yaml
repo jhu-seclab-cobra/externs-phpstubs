@@ -100,12 +100,9 @@
 - subject: {function: strstr}
   returns: str
   propagation: [{from: argument(0), to: return}]
-# PHP manual: a call without token takes its first argument as the delimiters, and the result is the next token of the
-# string of an earlier call.
-- subject: {function: strtok}
-  when: [_, null]
-  returns: str
-# PHP manual: the result is a token of string; token only delimits.
+# PHP manual: the result is a token of string; token only delimits. A call without token takes its first argument as the
+# delimiters and returns the next token of the string of an earlier call. A flow names only the operands of one call, so
+# the flow of the delimiters stands for that string, which can hold the same request value.
 - subject: {function: strtok}
   returns: str
   propagation: [{from: argument(0), to: return}]
