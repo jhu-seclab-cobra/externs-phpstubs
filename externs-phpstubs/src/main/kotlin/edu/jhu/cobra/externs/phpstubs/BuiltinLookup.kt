@@ -112,6 +112,13 @@ public interface BuiltinLookup {
     /** Every throws fact over every record, in record order, then condition, unit and document order. */
     public val throws: List<ThrowsFact>
 
+    /**
+     * The root of the document set whose entry in force states [fact]: a classpath root (`/taint-rules/`) or a
+     * directory path, each ending in `/`. Null for a fact this lookup does not hold, and in an implementation that
+     * knows no sets.
+     */
+    public fun rootOf(fact: Fact): String? = null
+
     /** The vocabulary accumulated over every mounted set. */
     public val vocabulary: Vocabulary
 

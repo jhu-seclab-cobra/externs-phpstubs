@@ -43,6 +43,7 @@ sourceKinds:
         provenance: SetProvenance? = SetProvenance("test", verification),
     ): Mount {
         val set = set(document, vocabulary, context)
-        return Mount(position, verification, provenance, set.vocabulary, set.policy, set.entries.map { it to extension })
+        val entries = set.entries.map { it to extension }
+        return Mount("/set-$position/", position, verification, provenance, set.vocabulary, set.policy, entries)
     }
 }

@@ -61,6 +61,7 @@ delegation, by its companion, so `PhpStubs.function("substr")` and
 | `record(subject)` | `BuiltinRecord<ModelSubject>?` | reads the subject map, including the invocation operation; an alias key inserted only into the class map is not consulted |
 | `functions`, `classes`, `methods`, `constants`, `classConstants`, `properties`, `variables` | `Collection<BuiltinRecord<…>>` | every record of the kind once, in the [enumeration order](model-lookup.md#invariants) |
 | `sinkFacts`, `sourceFacts`, `sanitizerFacts`, `flows`, `characters`, `returns`, `throws` | `List<…Fact>` | every Fact of the kind in [enumeration order](model-lookup.md#invariants) |
+| `rootOf(fact)` | `String?` | the root of the set whose entry in force states the Fact: a classpath root (`/taint-rules/`) or a directory path, each ending in `/`; `null` for a Fact this lookup does not hold, and by default in another implementation |
 | `vocabulary` | `Vocabulary` | accumulated over every mounted set |
 | `policy` | `TaintPolicy` | accumulated over every mounted set |
 | `matchingFunctions(pattern)`, `matchingClasses(pattern)` | `Sequence<BuiltinRecord<…>>` | every canonical record with an effective Signature through the [name query](#namepattern-and-canonical-matches) |
@@ -172,8 +173,8 @@ already rejects a signature subtype that does not match the subject kind.
   format library verified it when the set decoded.
 - Each declaration subject appears in one kind map. `functions.size` counts distinct function subjects across mounts and `classes.size` counts class declarations once regardless of [alias keys](design-merge.md#setmerge-internal-class). The `dynamic_invocation` operation appears only in `SetMerge.records`.
 - Two `PhpStubs` built from equal mount lists hold equal records.
-- No public type of this file holds a psalm name, a set root, or a
-  precedence.
+- No public type of this file holds a psalm name or a precedence, and only
+  `rootOf` names a set root: records and Facts stay equal across lookups.
 
 ## Exception / Error Types
 

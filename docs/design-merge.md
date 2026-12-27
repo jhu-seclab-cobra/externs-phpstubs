@@ -28,13 +28,13 @@ mounts into records. Every type here is internal; the public surface is
 
 ### Mount (internal data class)
 
-**Responsibility:** One set as mounted: its position in mount order, its
+**Responsibility:** One set as mounted: its root, its position in mount order, its
 verification, the Set Provenance its `provenance.yaml` states, the
 vocabulary and policy rows it declares, and its entries,
 each paired with the extension its document path yields (`.yaml` removed,
 trailing `_<digits>` removed) for every mount validated as generated and `null` for other mounts.
 
-**State/Fields:** `position: Int`, `verification: Verification` (the rank
+**State/Fields:** `root: String`, `position: Int`, `verification: Verification` (the rank
 input: the stated verification, or the fallback for a set without
 `provenance.yaml`), `provenance: SetProvenance?` (null for a set without
 `provenance.yaml`), `vocabulary: Vocabulary`, `policy: List<PolicyRow>`,
@@ -46,7 +46,7 @@ input: the stated verification, or the fallback for a set without
 
 **Method:** `mount(root: String, open: ResourceOpener, mapping: VocabularyMapping? = null, fallback: Verification? = Verification.MANUAL, generated: Boolean = false): MountSequence` returns the same sequence after appending one mount.
 
-- `root` identifies the resource in diagnostics. `open` reads paths relative to that root.
+- `root` identifies the set in diagnostics and in its `Mount`. `open` reads paths relative to that root.
 - `mapping` selects [mapped or unmapped loading](design.md#mount-order-private-bundledmounts-of-phpstubskt).
 - `fallback` supplies Verification for ranking when Set Provenance is absent. A null fallback requires Set Provenance.
 - `generated` enables generated-set validation and PHP extension derivation independently of Verification.
@@ -70,6 +70,7 @@ also holds the alias keys that the alias-key step of
 
 **Construction:** `SetMerge.of(mounts: List<Mount>, precedence: Precedence = Precedence.DEFAULT)` returns the immutable merge. Conditional Signatures raise `StubIndexInvalidException`; alias collisions raise the same error. Record assembly, ordering and alias keys implement [Set Merge](spec-merge.md); canonical tries are populated only from final records with an effective Signature.
 
+**Method:** `positionOf(fact: Fact): Int?` returns the position of the mount whose entry in force states a Fact of a record, or `null` for a Fact no record holds. Returns, flow and characters Facts read the Value unit; each other Fact kind reads its own unit. The entries in force are folded again on the first call and then kept, so a merge that is never asked for a position keeps only its records and the list of mounted entries.
 
 The returns fact carries the selected value unit’s callback declarations and effects assertion. They are materialized with its return classification and replaced with that whole unit, never looked up by a second subject registry. Each mounted entry keeps its mount's `provenance`; the returns fact carries the effects assertion only when the provenance of the entry in force has Verification `MANUAL` ([spec-merge.md](spec-merge.md#steps)).
 

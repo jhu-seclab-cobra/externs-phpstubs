@@ -16,12 +16,13 @@ import edu.jhu.cobra.commons.phpmodels.VocabularyMapping
 import java.io.InputStream
 
 /**
- * One document set as mounted: its position in mount order, its verification kind, the set provenance its
+ * One document set as mounted: its [root], its position in mount order, its verification kind, the set provenance its
  * `provenance.yaml` states, the vocabulary and policy rows it declares, and its entries, each paired with the
  * PHP extension its document path yields for the generated set and null for every other set. [verification]
  * is the rank input, the fallback for a set without `provenance.yaml`; [provenance] is null for such a set.
  */
 internal data class Mount(
+    val root: String,
     val position: Int,
     val verification: Verification,
     val provenance: SetProvenance?,
@@ -47,7 +48,7 @@ internal class MountSequence(
     /**
      * Decodes and appends one set.
      *
-     * @param root The set root the failure messages name.
+     * @param root The set root the failure messages and the mount name.
      * @param open The opener over the set's root.
      * @param mapping The vocabulary mapping the set decodes under, or null for a set in canonical names.
      * @param fallback The verification of a set without `provenance.yaml`, or null when one is required.
@@ -65,7 +66,7 @@ internal class MountSequence(
             set.provenance?.verification ?: fallback
                 ?: throw StubIndexInvalidException("$root: bundled set declares no provenance")
         val entries = if (generated) generatedEntries(root, set.documents) else set.entries.map { it to null }
-        mounts += Mount(mounts.size, verification, set.provenance, set.vocabulary, set.policy, entries)
+        mounts += Mount(root, mounts.size, verification, set.provenance, set.vocabulary, set.policy, entries)
         vocabulary = vocabulary.merge(set.vocabulary)
         return this
     }

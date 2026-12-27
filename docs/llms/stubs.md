@@ -56,6 +56,7 @@ println(record?.sinkFacts)
   - `properties: Collection<BuiltinRecord<PropertySubject>>`
   - `variables: Collection<BuiltinRecord<VariableSubject>>`
 - `sinkFacts: List<SinkFact>`, `sourceFacts: List<SourceFact>`, `sanitizerFacts: List<SanitizerFact>`, `flows: List<FlowFact>`, `characters: List<CharactersFact>`, `returns: List<ReturnsFact>`, `throws: List<ThrowsFact>` enumerate Facts in record, Condition, unit and document order.
+- `rootOf(fact: Fact): String?` names the root of the Document Set that states an enumerated Fact, or null for a Fact the lookup does not hold.
 - `vocabulary: Vocabulary` and `policy: TaintPolicy` expose the accumulated names and policy.
 - `BuiltinRecord<S : ModelSubject>` holds `subject: S`, `extension: String?`, `signature: SignatureInfo?`, and the seven Fact lists; `facts: List<Fact>` concatenates returns, flows, characters, sources, sinks, sanitizers and throws in that order.
 - `extension` is derived from the mount supplying the effective Signature, or null when that mount does not derive extension metadata.

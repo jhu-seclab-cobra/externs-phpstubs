@@ -45,7 +45,10 @@ private typealias Slots = LinkedHashMap<ArgPattern?, EnumMap<OverrideUnit, Mount
 internal class SetMerge private constructor(
     val vocabulary: Vocabulary,
     val policy: TaintPolicy,
+    private val mounted: List<Mounted>,
 ) {
+    // Folded again on demand: only positionOf reads it.
+    private val inForce by lazy { fold(mounted) }
     private val all = LinkedHashMap<ModelSubject, BuiltinRecord<ModelSubject>>()
     val functions = LinkedHashMap<FunctionSubject, BuiltinRecord<FunctionSubject>>()
     val functionNames = BuiltinNameTrie<FunctionSubject>()
@@ -68,6 +71,13 @@ internal class SetMerge private constructor(
     val characters: List<CharactersFact> by lazy { all.values.flatMap { it.characters } }
     val returns: List<ReturnsFact> by lazy { all.values.flatMap { it.returns } }
     val throws: List<ThrowsFact> by lazy { all.values.flatMap { it.throws } }
+
+    /** The position of the mount whose entry in force states [fact], or null for a fact no record holds. */
+    fun positionOf(fact: Fact): Int? {
+        val held = all[fact.owner]?.facts.orEmpty()
+        if (fact !in held) return null
+        return inForce.getValue(fact.owner).getValue(fact.condition).getValue(unitOf(fact)).position
+    }
 
     // Builds the record once per subject and stores it under its own kind and under the shared map.
     private fun add(
@@ -214,7 +224,7 @@ internal class SetMerge private constructor(
                     Mounted(mount.position, rank, mount.provenance, entry, extension)
                 }
             }
-            val merge = SetMerge(vocabulary, TaintPolicy(rows))
+            val merge = SetMerge(vocabulary, TaintPolicy(rows), mounted)
             for ((subject, slots) in fold(mounted)) merge.add(subject, slots)
             merge.keyClassAliases()
             return merge
@@ -237,6 +247,16 @@ internal class SetMerge private constructor(
             }
             return inForce
         }
+
+        // The unit whose entry FactLists reads the fact from.
+        private fun unitOf(fact: Fact): OverrideUnit =
+            when (fact) {
+                is ReturnsFact, is FlowFact, is CharactersFact -> OverrideUnit.VALUE
+                is SourceFact -> OverrideUnit.SOURCES
+                is SinkFact -> OverrideUnit.SINKS
+                is SanitizerFact -> OverrideUnit.SANITIZERS
+                is ThrowsFact -> OverrideUnit.THROWS
+            }
 
         private fun declaredUnits(entry: ModelEntry): List<OverrideUnit> =
             listOfNotNull(

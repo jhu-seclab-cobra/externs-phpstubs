@@ -113,6 +113,8 @@ public class PhpStubs internal constructor(
     override val returns: List<ReturnsFact> get() = merge.returns
     override val throws: List<ThrowsFact> get() = merge.throws
 
+    override fun rootOf(fact: Fact): String? = merge.positionOf(fact)?.let { mounts[it].root }
+
     override val vocabulary: Vocabulary get() = merge.vocabulary
 
     override val policy: TaintPolicy get() = merge.policy
