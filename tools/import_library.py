@@ -89,6 +89,13 @@ CODEQL_SOURCES = {
     'database': 'external-input', 'file': 'external-input',
     'stored': 'external-input', 'environment': 'external-input',
 }
+# The output contexts where the text of a library function is safe, which no upstream names
+# (docs/spec-taint-libraries.md, Steps).
+XSS_CONTEXTS = {
+    'e': ('element', 'attribute-double', 'attribute-single'),
+    'illuminate\\support\\js::encode': ('element', 'attribute-single', 'script'),
+    'illuminate\\support\\js::from': ('element', 'attribute-double', 'script'),
+}
 BUILTIN_TYPES = set('mixed void never null bool true false int float string array object callable iterable self static parent resource'.split())
 TOKEN = re.compile(r'/\*.*?\*/|//[^\n]*|\#\[|<<<[ \t]*([\'"]?)(\w+)\1\r?\n.*?\r?\n[ \t]*\2\b|\#[^\n]*|\s+|<\?php|\?>|\'(?:\\.|[^\'\\])*\'|"(?:\\.|[^"\\])*"|\$\w+|\\?[A-Za-z_\x80-\uffff][\w\\\x80-\uffff]*|\.\.\.|::|=>|.', re.S)
 MODIFIERS = {'public', 'protected', 'private', 'static', 'abstract', 'final', 'readonly'}
@@ -692,6 +699,8 @@ def endpoint_entry(declaration: Declaration, facts: list[ResolvedFact]) -> dict:
             value = {'sourceKinds': [fact.kind]}
         else:
             value = {'vulnTypes': [fact.kind]}
+            if fact.kind == 'xss' and fact.subject in XSS_CONTEXTS:
+                value['contexts'] = list(XSS_CONTEXTS[fact.subject])
         entry.setdefault(fact.section, []).append(value)
     return entry
 

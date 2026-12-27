@@ -18,7 +18,12 @@ Read inert upstream declarations and endpoint lists and produce one [Library Set
 
 6. The importer owns the upstream kind tables and reads the shared Psalm mapping. It deduplicates by subject, section, port and canonical kind, retaining all contributing origins. Non-request sources map to `external-input`. Where one upstream declares a source and another explicitly declares the same member not a source, the union keeps the source: a missed flow costs more than a false one. In particular, `Illuminate\Http\Request::file` remains a `user-input` source.
 
-7. Rejections retain subject, section, upstream, input location and reason: missing declarations, unresolved parameters, unsupported conditions or annotations, and kinds without a supported meaning. Constant cryptographic key checks are rejected as `not-taint-flow` before class or Signature checks; they do not describe source-to-sink flows. The summary counts emitted entries and Facts separately from rejections.
+7. An upstream escape annotation names a vulnerability kind and not the output contexts where the result is safe. The importer therefore holds a table of these contexts for the library functions whose encoding is known, and writes them as `contexts` of the `xss` sanitizer Fact. The contexts follow from the characters that the encoding leaves out. The `xss` Fact of every other subject lists none.
+   - `e` encodes `<`, `>`, `&` and both quote signs, as `htmlspecialchars` with `ENT_QUOTES` does: element content and a quoted attribute value, not an attribute value without quotes and not script code.
+   - `Illuminate\Support\Js::encode` returns JSON that holds none of these characters but the double quote signs around its strings: element content, a single-quoted attribute value and script code.
+   - `Illuminate\Support\Js::from` returns a complete JavaScript expression with single quote signs around its text: element content, a double-quoted attribute value and script code.
+
+8. Rejections retain subject, section, upstream, input location and reason: missing declarations, unresolved parameters, unsupported conditions or annotations, and kinds without a supported meaning. Constant cryptographic key checks are rejected as `not-taint-flow` before class or Signature checks; they do not describe source-to-sink flows. The summary counts emitted entries and Facts separately from rejections.
 
 ## Invariants
 
@@ -26,6 +31,7 @@ Read inert upstream declarations and endpoint lists and produce one [Library Set
 - Every retained endpoint row resolves its parameter to the final Signature.
 - Facts from different upstreams are combined before a whole Override Unit is mounted.
 - Rejected input contributes no active Fact and retains its origin and reason.
+- An `xss` sanitizer Fact lists output contexts exactly when the context table names its subject.
 
 ## Termination
 

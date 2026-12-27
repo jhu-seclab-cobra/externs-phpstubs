@@ -21,6 +21,7 @@
 - test_release_version: the version of a pinned release is its tag without the leading v.
 - test_trait_sources_need_named_class: a trait's sources reach a using class only when a rule source names the class; its sinks reach every using class.
 - test_license_notice: a release notice may be LICENSE or LICENSE.md.
+- test_sanitizer_contexts: the xss facts of three functions list output contexts; other kinds and subjects list none.
 """
 
 import importlib.util
@@ -275,6 +276,44 @@ trait Outer { use Inner; }
                 (root / origin / name).write_text(origin + ' notice')
             self.assertEqual({'LICENSE-plain.txt': 'plain notice', 'LICENSE-markdown.txt': 'markdown notice'},
                              module.notices({'plain', 'markdown'}, root))
+
+    def test_sanitizer_contexts(self):
+        self.store.psalm_kinds['html'] = 'xss'
+        self.read_text('''<?php
+namespace Illuminate\\Support {
+    class Js
+    {
+        /** @psalm-taint-escape html */
+        public static function from($data) {}
+        /** @psalm-taint-escape html */
+        public static function encode($data) {}
+        /** @psalm-taint-escape html */
+        public static function other($data) {}
+    }
+}
+namespace {
+    /**
+     * @psalm-taint-escape html
+     * @psalm-taint-escape sql
+     */
+    function e($value) {}
+}
+''')
+        facts, _ = module.resolve(self.store)
+        sanitizers = {}
+        for subject in ('e', 'illuminate\\support\\js::from', 'illuminate\\support\\js::encode',
+                        'illuminate\\support\\js::other'):
+            own = [fact for fact in facts if fact.subject == subject]
+            sanitizers[subject] = module.endpoint_entry(self.store.signatures[subject], own)['sanitizers']
+        self.assertEqual([
+            {'vulnTypes': ['sqli']},
+            {'vulnTypes': ['xss'], 'contexts': ['element', 'attribute-double', 'attribute-single']},
+        ], sanitizers['e'])
+        self.assertEqual([{'vulnTypes': ['xss'], 'contexts': ['element', 'attribute-double', 'script']}],
+                         sanitizers['illuminate\\support\\js::from'])
+        self.assertEqual([{'vulnTypes': ['xss'], 'contexts': ['element', 'attribute-single', 'script']}],
+                         sanitizers['illuminate\\support\\js::encode'])
+        self.assertEqual([{'vulnTypes': ['xss']}], sanitizers['illuminate\\support\\js::other'])
 
 
 if __name__ == '__main__':

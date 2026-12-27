@@ -104,6 +104,13 @@
       vulnTypes:
         -
           "xss"
+      contexts:
+        -
+          "element"
+        -
+          "attribute-double"
+        -
+          "attribute-single"
 # from: psalm-plugin-laravel
 -
   subject:
@@ -7742,6 +7749,13 @@
       vulnTypes:
         -
           "xss"
+      contexts:
+        -
+          "element"
+        -
+          "attribute-single"
+        -
+          "script"
 # from: psalm-plugin-laravel
 -
   subject:
@@ -7767,6 +7781,13 @@
       vulnTypes:
         -
           "xss"
+      contexts:
+        -
+          "element"
+        -
+          "attribute-double"
+        -
+          "script"
 # from: psalm-plugin-laravel
 -
   subject:
