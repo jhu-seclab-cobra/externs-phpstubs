@@ -10,7 +10,7 @@ types: [design-merge.md](design-merge.md). Fold algorithm:
 ## Design Overview
 
 - **Classes:** `PhpStubs` (final class; companion delegates to the bundled
-  instance), `BuiltinRecord<S>` (data class), `SinkFact`, `SourceFact`,
+  instance), `BundledSets` (object), `BuiltinRecord<S>` (data class), `SinkFact`, `SourceFact`,
   `SanitizerFact`, `FlowFact`, `CharactersFact`, `ReturnsFact`, `ThrowsFact` (data classes),
   `VulnType` and `SourceKind` (enums); `SetMerge`, `Mount`, `MountSequence` (internal,
   [design-merge.md](design-merge.md))
@@ -102,6 +102,13 @@ members only.
   is unchanged.
 - **Errors:** `StubIndexNotFoundException` (absent manifest or document),
   `StubIndexInvalidException` (any other set-load failure, cause attached).
+
+### BundledSets (object)
+
+**Responsibility:** The names the shipped sets declare, for a caller that checks a name before it needs any Model. The first access to `PhpStubs` loads every bundled set; an access to this object loads none that has Models. Each member is read once, on first access.
+
+- `libraries: List<LibrarySet>` — the [catalog](design-taint-libraries.md#libraryset) of the selectable Library Sets. `PhpStubs.libraries` is this list.
+- `vocabulary: Vocabulary` — equal to `PhpStubs.vocabulary`. Of the bundled sets only `StubResources.VOCABULARY` declares names, and it lists no document.
 
 ### BuiltinRecord<S : ModelSubject> (data class)
 

@@ -24,7 +24,7 @@ Signatures come from declarations [@psalm-plugin-laravel; @psalm-plugin-doctrine
 
 **Responsibility:** Public lookup composition API in module `externs-phpstubs`; its selected mounts remain instance-owned.
 
-`libraries: List<LibrarySet>` reads the machine-readable catalog lazily. Duplicate package names, unexpected fields or malformed roots raise `StubIndexInvalidException`.
+`libraries: List<LibrarySet>` is the catalog of [`BundledSets`](design-lookup.md#bundledsets-object), which reads it lazily and loads no bundled set. Duplicate package names, unexpected fields or malformed roots raise `StubIndexInvalidException`.
 
 `withLibraries(vararg packages: String): PhpStubs` resolves every package before mounting, preserving the supplied order. It mounts those roots with generated-set validation and no Vocabulary Mapping through the existing `extend` path. Directly after the root of a package it mounts the [hand-maintained set of that package](#hand-maintained-set-of-a-package) when one exists, without generated-set validation. Unknown names raise `IllegalArgumentException`. The companion starts from the bundled lookup; an instance extends its own mounts. Both `with` overloads append consumer Document Sets in argument order.
 

@@ -3,6 +3,7 @@ package edu.jhu.cobra.externs.phpstubs
 import edu.jhu.cobra.commons.phpmodels.ClassConstantSubject
 import edu.jhu.cobra.commons.phpmodels.ClassSubject
 import edu.jhu.cobra.commons.phpmodels.ConstantSubject
+import edu.jhu.cobra.commons.phpmodels.DocumentSetLoader
 import edu.jhu.cobra.commons.phpmodels.FunctionSubject
 import edu.jhu.cobra.commons.phpmodels.MethodSubject
 import edu.jhu.cobra.commons.phpmodels.ModelSubject
@@ -33,6 +34,20 @@ private fun bundledMounts(): List<Mount> {
         .mount(StubResources.TAINT, StubResources.opener(StubResources.TAINT), mapping, fallback = null)
         .mount(StubResources.TAINT_RULES, StubResources.opener(StubResources.TAINT_RULES), mapping, fallback = null)
         .toList()
+}
+
+/**
+ * The names that the shipped sets declare. A caller checks a name here before it needs any Model: a first access to
+ * [PhpStubs] loads every bundled set, and this object loads none that has Models.
+ */
+public object BundledSets {
+    /** Selectable generated library sets, decoded from the shipped catalog. */
+    public val libraries: List<LibrarySet> by lazy { libraryCatalog() }
+
+    /** The vocabulary of the bundled lookup. One bundled set declares all of it and has no Models. */
+    public val vocabulary: Vocabulary by lazy {
+        DocumentSetLoader.load(StubResources.opener(StubResources.VOCABULARY)).vocabulary
+    }
 }
 
 /**
@@ -176,8 +191,8 @@ public class PhpStubs internal constructor(
 
     /** The lookup over the bundled sets; [with] extends it. */
     public companion object : BuiltinLookup by bundled {
-        /** Selectable generated library sets, decoded from the shipped catalog. */
-        public val libraries: List<LibrarySet> by lazy { libraryCatalog() }
+        /** [BundledSets.libraries]. */
+        public val libraries: List<LibrarySet> get() = BundledSets.libraries
 
         /** [PhpStubs.withLibraries] over the bundled lookup. */
         public fun withLibraries(vararg packages: String): PhpStubs = bundled.withLibraries(*packages)
