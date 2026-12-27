@@ -21,7 +21,7 @@ println(record?.sinkFacts)
 - `with(vararg roots: String): PhpStubs` mounts classpath roots after this instance’s sets; the receiver is unchanged.
 - `with(vararg dirs: Path): PhpStubs` mounts filesystem directories after this instance’s sets; the receiver is unchanged.
 - `libraries: List<LibrarySet>` lists available Composer package metadata; each row has `package: String`, `version: String`, `upstreams: List<String>` and `root: String`.
-- `withLibraries(vararg packages: String): PhpStubs` mounts selected generated Library Sets in the supplied order; unknown names raise `IllegalArgumentException`.
+- `withLibraries(vararg packages: String): PhpStubs` mounts selected generated Library Sets in the supplied order, each followed by the hand-maintained set of its package when one exists; unknown names raise `IllegalArgumentException`.
 
 ### Exact and pattern queries
 

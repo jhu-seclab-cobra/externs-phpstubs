@@ -15,6 +15,9 @@ import edu.jhu.cobra.commons.phpmodels.VocabularyMappingLoader
 import java.nio.file.Files
 import java.nio.file.Path
 
+// Parent of the hand-maintained sets of library packages, one directory for each, named as the generated root.
+private const val LIBRARY_RULES = "/library-rules/"
+
 // The bundled merge: built on the first access to PhpStubs and shared by every later lookup.
 private val bundled: PhpStubs = PhpStubs(bundledMounts())
 
@@ -133,7 +136,8 @@ public class PhpStubs internal constructor(
     public fun with(vararg dirs: Path): PhpStubs = extend(dirs.map { "$it/" to directoryOpener(it) })
 
     /**
-     * Mounts the generated sets for [packages] in the given order after this lookup's sets.
+     * Mounts the generated sets for [packages] in the given order after this lookup's sets. The hand-maintained
+     * set of a package, when one exists, is mounted directly after its generated set.
      *
      * @throws IllegalArgumentException If a package is absent from [libraries].
      * @throws StubIndexInvalidException If a selected set is malformed.
@@ -143,7 +147,14 @@ public class PhpStubs internal constructor(
             packages.map { name ->
                 requireNotNull(libraries.singleOrNull { it.`package` == name }) { "Unknown library package: $name" }.root
             }
-        return extend(roots.map { it to StubResources.opener(it) }, roots.toSet())
+        val sets = roots.flatMap { listOfNotNull(it, handMaintainedRoot(it)) }
+        return extend(sets.map { it to StubResources.opener(it) }, roots.toSet())
+    }
+
+    // The root of the hand-maintained set beside [generatedRoot], or null when the package has none.
+    private fun handMaintainedRoot(generatedRoot: String): String? {
+        val root = "$LIBRARY_RULES${generatedRoot.trimEnd('/').substringAfterLast('/')}/"
+        return root.takeIf { StubResources::class.java.getResource("${it}provenance.yaml") != null }
     }
 
     private fun extend(

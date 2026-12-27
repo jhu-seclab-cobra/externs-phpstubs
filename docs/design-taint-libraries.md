@@ -26,9 +26,7 @@ Signatures come from declarations [@psalm-plugin-laravel; @psalm-plugin-doctrine
 
 `libraries: List<LibrarySet>` reads the machine-readable catalog lazily. Duplicate package names, unexpected fields or malformed roots raise `StubIndexInvalidException`.
 
-`withLibraries(vararg packages: String): PhpStubs` resolves every package before mounting, preserving the supplied order. It mounts those roots with generated-set validation and no Vocabulary Mapping through the existing `extend` path. Unknown names raise `IllegalArgumentException`. The companion starts from the bundled lookup; an instance extends its own mounts. Both `with` overloads append consumer Document Sets in argument order.
-
-
+`withLibraries(vararg packages: String): PhpStubs` resolves every package before mounting, preserving the supplied order. It mounts those roots with generated-set validation and no Vocabulary Mapping through the existing `extend` path. Directly after the root of a package it mounts the [hand-maintained set of that package](#hand-maintained-set-of-a-package) when one exists, without generated-set validation. Unknown names raise `IllegalArgumentException`. The companion starts from the bundled lookup; an instance extends its own mounts. Both `with` overloads append consumer Document Sets in argument order.
 
 ### Resource layout
 
@@ -49,6 +47,27 @@ Each selectable root holds one model document. Every callable entry has a Signat
 The build's `ProcessResources` action generates each selectable root's `index.txt`, as it does for the bundled roots. The importer emits no manifest. It compares every file under the source root against its output, so a nonempty source manifest counts as a difference.
 
 Each root carries the MIT notice for every upstream it uses. Where the supplied tree has only a license declaration, the importer constructs the MIT text using its declared authors.
+
+### Hand-maintained set of a package
+
+```text
+library-rules/
+  laravel-framework/
+    index.txt
+    provenance.yaml
+    laravel-framework.yaml
+```
+
+A package can have a second Document Set beside its generated root, in `library-rules/<directory of the generated root>/`. It states what the source of a library function shows and no upstream annotation states, such as the effects assertion, which [Set Merge](spec-merge.md) reads only from a set reviewed by hand. The fact belongs to the library, so it stands here and is mounted only with the package. The [value rules](design-value-rules.md) describe PHP builtins and are mounted for every program.
+
+- `provenance.yaml` decodes to Verification `manual`. A directory without `provenance.yaml` is no set.
+- Every subject is a function or method that the generated root of the same package declares.
+- Every entry states one unconditional Value unit: `returns`, with optional `propagation`, `characters`, `callbacks` and `effects`. It states no Signature, source, sink, sanitizer or `throws`, which the generated root owns.
+- Every entry stating `effects: []` carries a review reason naming the implementation and the domain covered.
+- The set is edited by hand. The importer neither reads nor writes `library-rules/`, and its `--check` does not compare it.
+- The build generates `index.txt`, as for a generated root.
+
+The merge rule is the one of every Document Set: the manual Value unit replaces the generated one by rank, and the generated Signature and taint Facts of the subject stay in force. A consumer correction of the same Value unit is mounted after `withLibraries`, because the later of two manual sets wins.
 
 ## Function Specifications
 

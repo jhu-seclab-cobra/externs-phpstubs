@@ -34,7 +34,7 @@
 
 ## Developer instructions
 
-- Gradle generates manifests for `models/`, `taint/`, `taint-rules/`, `value-rules/`, `models-test/` and selectable Library Set roots.
+- Gradle generates manifests for `models/`, `taint/`, `taint-rules/`, `value-rules/`, `models-test/`, selectable Library Set roots and the package directories of `library-rules/`.
 - Exclude set-level vocabulary, policy, provenance and mapping files from model manifests.
 - Edit manual rules, `models/language/` and `models/manual/` by hand.
 - Regenerate generated documents through their producer.

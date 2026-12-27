@@ -25,6 +25,8 @@ import kotlin.test.assertTrue
  * - `selection preserves order and supports chaining` checks mounting through extend.
  * - `unknown package fails before mounting` checks exact package selection.
  * - `selection leaves the bundled lookup unchanged` checks instance isolation and empty selection.
+ * - `hand-maintained sets state only value units of declared subjects` checks what may stand in `library-rules`.
+ * - `a hand-maintained value unit is mounted with its package only` checks the merged record and the other lookups.
  */
 internal class LibrarySetTest {
     @Test
@@ -169,5 +171,48 @@ internal class LibrarySetTest {
     fun `selection leaves the bundled lookup unchanged`() {
         assertNull(PhpStubs.method("Illuminate\\Database\\Query\\Builder::whereRaw"))
         assertEquals(PhpStubs.methods.toList(), PhpStubs.withLibraries().methods.toList())
+    }
+
+    @Test
+    fun `hand-maintained sets state only value units of declared subjects`() {
+        val context = DocumentSetLoader.load(StubResources.opener(StubResources.VOCABULARY)).vocabulary
+        val directory = Path.of(assertNotNull(javaClass.getResource("/library-rules/")).toURI())
+        val names =
+            Files.list(directory).use { paths ->
+                paths.filter(Files::isDirectory).map { it.fileName.toString() }.toList()
+            }
+        assertTrue("laravel-framework" in names)
+        for (name in names) {
+            val library = PhpStubs.libraries.single { it.root == "/taint-libraries/$name/" }
+            val generated = DocumentSetLoader.load(StubResources.opener(library.root), context)
+            val declared = generated.entries.map { it.subject }.toSet()
+            val rules = DocumentSetLoader.load(StubResources.opener("/library-rules/$name/"))
+            assertEquals(Verification.MANUAL, assertNotNull(rules.provenance).verification)
+            assertTrue(rules.entries.isNotEmpty(), name)
+            for (entry in rules.entries) {
+                assertTrue(entry.subject in declared, "${entry.subject}")
+                assertNull(entry.condition, "${entry.subject}")
+                assertNull(entry.signature, "${entry.subject}")
+                assertNotNull(entry.body.returns, "${entry.subject}")
+                val others = with(entry.body) { listOf(sources, sinks, sanitizers, throws) }
+                assertTrue(others.all { it == null }, "${entry.subject}")
+            }
+        }
+    }
+
+    @Test
+    fun `a hand-maintained value unit is mounted with its package only`() {
+        val laravel = PhpStubs.withLibraries("laravel/framework")
+        val methods = listOf("from", "encode").map { laravel.method("Illuminate\\Support\\Js", it) }
+        for (found in methods + laravel.function("e")) {
+            val record = assertNotNull(found)
+            assertEquals("laravel-framework", record.extension)
+            assertNotNull(record.signature)
+            assertTrue(record.sanitizerFacts.isNotEmpty(), "${record.subject}")
+            assertEquals(listOf(Port.Argument(0) to Port.Return), record.flows.map { it.from to it.to })
+            assertEquals(emptyList(), record.returns.single().effects, "${record.subject}")
+        }
+        assertNull(PhpStubs.function("e"))
+        assertNull(PhpStubs.withLibraries("doctrine/dbal").function("e"))
     }
 }

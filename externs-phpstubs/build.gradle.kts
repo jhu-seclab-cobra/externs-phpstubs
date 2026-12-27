@@ -110,11 +110,14 @@ tasks.withType<ProcessResources>().configureEach {
         val unlistedSetFiles = setOf("vocabulary.yaml", "policy.yaml", "provenance.yaml", "psalm-mapping.yaml")
         val librarySetDirs =
             if (name == "processResources") {
-                destinationDir
-                    .resolve("taint-libraries")
-                    .listFiles()
-                    .orEmpty()
-                    .filter { it.isDirectory && it.resolve("provenance.yaml").isFile }
+                listOf("taint-libraries", "library-rules")
+                    .flatMap {
+                        destinationDir
+                            .resolve(it)
+                            .listFiles()
+                            .orEmpty()
+                            .toList()
+                    }.filter { it.isDirectory && it.resolve("provenance.yaml").isFile }
             } else {
                 emptyList()
             }

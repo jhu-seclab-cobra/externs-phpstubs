@@ -28,7 +28,7 @@ The lookup reads the [Set Merge](glossary/glossary-lookup.md#set-merge) by Match
   or to *discarded* for a kind with no canonical meaning (`has_quotes`,
   `cookie`, `user_secret`, `system_secret`). Applied at the merge to both
   sets; a consumer never sees a psalm name.
-- **mount order** — The [bundled prefix](design.md#mount-order-private-bundledmounts-of-phpstubskt) is fixed. Each extension appends consumer Document Sets or selected [Library Sets](glossary/glossary-lookup.md#library-set) to the receiver’s sequence in argument order. A Library Set can follow a consumer Document Set.
+- **mount order** — The [bundled prefix](design.md#mount-order-private-bundledmounts-of-phpstubskt) is fixed. Each extension appends consumer Document Sets or selected [Library Sets](glossary/glossary-lookup.md#library-set) to the receiver’s sequence in argument order. The [hand-maintained set](design-taint-libraries.md#hand-maintained-set-of-a-package) of a package, when one exists, directly follows its Library Set. A Library Set can follow a consumer Document Set.
 - **consumer [Document Set](https://github.com/jhu-seclab-cobra/commons-phpmodels/blob/d356ff45becb5983fc66ac544a00df6618ac224b/docs/glossary/glossary-sets.md#document-set)** — A document set a consumer supplies beside the
   bundled ones: a directory or classpath root holding a manifest. Mounted
   after every bundled Document Set, in the order supplied; a set without provenance
@@ -116,7 +116,7 @@ Two entries stating the same (subject, condition, unit) key:
 - The Canonical Vocabulary is mounted before the mapped sets and before
   any consumer Document Set; every mapping target is one of its names.
 - The Vocabulary Mapping translates each name in both psalm-named sets to a canonical target or explicitly discards it. A target can retain the spelling, as for `ssrf`. A sanitizer with no remaining Vulnerability type survives only if its check states a type or character bound.
-- The default bundled prefix has five Document Sets, once each, in the stated order; selected Library Sets and consumer Document Sets follow it. Each selected Library Set receives generated-set validation.
+- The default bundled prefix has five Document Sets, once each, in the stated order; selected Library Sets, each with the hand-maintained set of its package, and consumer Document Sets follow it. Each selected Library Set receives generated-set validation; a hand-maintained set does not.
 - The entry in force is replaced whole per key, never combined with the
   one it replaces; a later set that omits a unit leaves the earlier entry in
   force for that unit.

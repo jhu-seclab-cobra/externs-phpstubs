@@ -1,0 +1,25 @@
+# Hand-maintained value units of laravel/framework, mounted after its generated root.
+# Each entry carries the library implementation and the input domain its effects assertion covers.
+# The files named are those of illuminate/support 9.52.16.
+
+# helpers.php e returns htmlspecialchars of the value, or of the backing value of a BackedEnum, and writes no output and
+# no state: effects: [], over every value that is no object with its own conversion. For a DeferringDisplayableValue
+# and an Htmlable it calls a method of the argument, whose effects need separate coverage.
+- subject: {function: e}
+  returns: str
+  propagation: [{from: argument(0), to: return}]
+  effects: []
+# Js.php jsonEncode, which has the parameters of js::encode and stands in its place in that release, returns json_encode
+# of the value with the flags that escape <, >, &, ' and " and writes no output and no state: effects: [], over every
+# value json_encode accepts. For a Jsonable, an Arrayable and a JsonSerializable it calls a method of the argument,
+# whose effects need separate coverage.
+- subject: {method: 'illuminate\support\js::encode'}
+  returns: str
+  propagation: [{from: argument(0), to: return}]
+  effects: []
+# Js.php from creates the instance whose constructor keeps the JavaScript expression built from jsonEncode, and writes
+# no output and no other state: effects: [], over the domain of js::encode.
+- subject: {method: 'illuminate\support\js::from'}
+  returns: any
+  propagation: [{from: argument(0), to: return}]
+  effects: []
